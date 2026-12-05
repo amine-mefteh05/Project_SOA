@@ -1,0 +1,14 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation>
+         <reservationRequest>
+            <userId>2</userId>
+            <spotId>5</spotId>
+            <startTime>2026-12-20T10:00:00</startTime>
+            <durationHours>2</durationHours>
+            <vehiclePlate>215 TU 4521</vehiclePlate>
+         </reservationRequest>
+      </soap:validateReservation>
+   </soapenv:Body>
+</soapenv:Envelope>

@@ -1,0 +1,29 @@
+ParkSmart AI - Requêtes XPath sur xml/reservations.xml
+=====================================================
+
+Implémentation Java : backend/src/main/java/com/parksmart/xml/XPathReservationService.java
+Exécution          : mvn -q -pl backend exec:java -Dexec.mainClass=com.parksmart.xml.XmlDemo
+API REST (ADMIN)   : GET http://localhost:8080/api/xml/reservations?id=RES001 | ?statut=CONFIRMEE | ?minDuree=2
+
+Rappel : XML = les données, XSD = les règles (structure + types), XPath = le langage de requête
+pour naviguer dans l'arbre XML et sélectionner des nœuds.
+
+1) Rechercher une réservation par identifiant (attribut)
+   //reservation[@id='RES001']
+   → 1 nœud : RES001 (CL001, PARK001, PL015, 2 h, 5.00 TND, CONFIRMEE)
+
+2) Réservations confirmées (valeur d'un élément enfant)
+   //reservation[statut='CONFIRMEE']
+   → 5 nœuds : RES001, RES002, RES006, RES008, RES010
+
+3) Réservations de plus de 2 heures (comparaison numérique)
+   //reservation[duree > 2]
+   → 6 nœuds : RES002 (3 h), RES004 (4 h), RES006 (5 h), RES007 (24 h), RES009 (6 h), RES010 (8 h)
+
+4) Requêtes complémentaires utilisées dans la démonstration
+   count(//reservation)                                  → 10
+   sum(//reservation[statut='CONFIRMEE']/prix)           → 37.88  (chiffre d'affaires confirmé)
+   //reservation[parkingId='PARK001']/@id                → RES001, RES006, RES007
+   //reservation[statut='ANNULEE']/clientId              → CL003, CL004
+   //reservation[vehicule]/@id                           → réservations avec immatriculation
+   //reservation[prix > 10 and statut='CONFIRMEE']/@id   → RES006, RES010

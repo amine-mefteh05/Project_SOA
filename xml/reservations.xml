@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ParkSmart AI - Jeu de réservations au format XML (valide selon reservation.xsd).
+  Prix cohérents avec les tarifs des parkings (database/seed.sql) :
+    PARK001 2.50 TND/h, PARK002 1.50 TND/h, PARK003 2.00 TND/h, PARK004 1.80 TND/h, PARK005 1.00 TND/h
+    plafond journalier PARK001 = 18.00 TND ; coefficient ELECTRIQUE x1.25, PMR x0.50
+-->
+<reservations source="ParkSmart AI" generatedAt="2026-12-01T08:00:00">
+    <reservation id="RES001">
+        <clientId>CL001</clientId>
+        <parkingId>PARK001</parkingId>
+        <placeId>PL015</placeId>
+        <vehicule>215 TU 4521</vehicule>
+        <dateDebut>2026-12-03T10:00:00</dateDebut>
+        <duree>2</duree>
+        <prix devise="TND">5.00</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+
+    <reservation id="RES002">
+        <clientId>CL002</clientId>
+        <parkingId>PARK002</parkingId>
+        <placeId>PL021</placeId>
+        <vehicule>198 TU 7730</vehicule>
+        <dateDebut>2026-12-03T14:30:00</dateDebut>
+        <duree>3</duree>
+        <prix devise="TND">4.50</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+
+    <reservation id="RES003">
+        <clientId>CL003</clientId>
+        <parkingId>PARK003</parkingId>
+        <placeId>PL042</placeId>
+        <dateDebut>2026-12-04T09:00:00</dateDebut>
+        <duree>1</duree>
+        <prix>2.00</prix>
+        <statut>ANNULEE</statut>
+    </reservation>
+
+    <reservation id="RES004">
+        <clientId>CL001</clientId>
+        <parkingId>PARK004</parkingId>
+        <placeId>PL057</placeId>
+        <vehicule>230 TU 1188</vehicule>
+        <dateDebut>2026-11-28T08:00:00</dateDebut>
+        <duree>4</duree>
+        <prix devise="TND">7.20</prix>
+        <statut>TERMINEE</statut>
+    </reservation>
+    <reservation id="RES005">
+        <clientId>CL004</clientId>
+        <parkingId>PARK005</parkingId>
+        <placeId>PL068</placeId>
+        <dateDebut>2026-12-05T08:00:00</dateDebut>
+        <duree>2</duree>
+        <prix>2.00</prix>
+        <statut>EN_ATTENTE</statut>
+    </reservation>
+    <reservation id="RES006">
+        <clientId>CL002</clientId>
+        <parkingId>PARK001</parkingId>
+        <placeId>PL003</placeId>
+        <vehicule>198 TU 7730</vehicule>
+        <dateDebut>2026-12-06T09:00:00</dateDebut>
+        <duree>5</duree>
+        <prix devise="TND">15.63</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+    <reservation id="RES007">
+        <clientId>CL005</clientId>
+        <parkingId>PARK001</parkingId>
+        <placeId>PL010</placeId>
+        <dateDebut>2026-11-25T07:00:00</dateDebut>
+        <duree>24</duree>
+        <prix devise="TND">18.00</prix>
+        <statut>TERMINEE</statut>
+    </reservation>
+    <reservation id="RES008">
+        <clientId>CL003</clientId>
+        <parkingId>PARK002</parkingId>
+        <placeId>PL025</placeId>
+        <vehicule>247 TU 3305</vehicule>
+        <dateDebut>2026-12-07T18:00:00</dateDebut>
+        <duree>1</duree>
+        <prix devise="TND">0.75</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+    <reservation id="RES009">
+        <clientId>CL004</clientId>
+        <parkingId>PARK003</parkingId>
+        <placeId>PL038</placeId>
+        <dateDebut>2026-12-02T13:00:00</dateDebut>
+        <duree>6</duree>
+        <prix devise="TND">12.00</prix>
+        <statut>ANNULEE</statut>
+    </reservation>
+    <reservation id="RES010">
+        <clientId>CL005</clientId>
+        <parkingId>PARK004</parkingId>
+        <placeId>PL060</placeId>
+        <vehicule>251 TU 9042</vehicule>
+        <dateDebut>2026-12-08T07:30:00</dateDebut>
+        <duree>8</duree>
+        <prix devise="TND">12.00</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+</reservations>

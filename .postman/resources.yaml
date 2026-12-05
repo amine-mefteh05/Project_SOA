@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: faf33ca3-e82d-4059-80f5-fe4986f46dd4
+
+localResources:
+  collections:
+    - ../tests/postman/ParkSmartAI.postman_collection.json

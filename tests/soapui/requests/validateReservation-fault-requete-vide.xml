@@ -1,0 +1,6 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation/>
+   </soapenv:Body>
+</soapenv:Envelope>

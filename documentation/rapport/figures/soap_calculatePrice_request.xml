@@ -1,0 +1,1 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:p="http://soap.parksmart.com/"><soapenv:Body><p:calculatePrice><parkingId>1</parkingId><durationHours>3</durationHours><spotType>ELECTRIQUE</spotType></p:calculatePrice></soapenv:Body></soapenv:Envelope>

@@ -1,0 +1,21 @@
+# Secrets : ne JAMAIS versionner
+.env
+*.env.local
+
+# Maven / Java
+target/
+*.class
+*.log
+hs_err_pid*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Système
+.DS_Store
+Thumbs.db

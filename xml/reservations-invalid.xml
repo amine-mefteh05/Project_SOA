@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Document VOLONTAIREMENT INVALIDE : sert à démontrer la validation XSD avec JAXP.
+  Erreurs attendues :
+    1. RES01          : identifiant trop court (motif RES[0-9]{3,6})
+    2. statut VALIDEE : valeur hors énumération
+    3. duree -3       : durée négative (positiveInteger)
+    4. parkingId manquant dans RES102 (élément obligatoire)
+    5. prix 4.555     : plus de 2 décimales
+    6. RES103 dupliqué : contrainte xs:unique / xs:ID
+-->
+<reservations>
+    <reservation id="RES01">
+        <clientId>CL001</clientId>
+        <parkingId>PARK001</parkingId>
+        <placeId>PL015</placeId>
+        <dateDebut>2026-12-03T10:00:00</dateDebut>
+        <duree>2</duree>
+        <prix>5.00</prix>
+        <statut>VALIDEE</statut>
+    </reservation>
+
+    <reservation id="RES102">
+        <clientId>CL002</clientId>
+        <placeId>PL021</placeId>
+        <dateDebut>2026-12-03T14:30:00</dateDebut>
+        <duree>-3</duree>
+        <prix>4.555</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+    <reservation id="RES103">
+        <clientId>CL003</clientId>
+        <parkingId>PARK003</parkingId>
+        <placeId>PL042</placeId>
+        <dateDebut>2026-12-04T09:00:00</dateDebut>
+        <duree>1</duree>
+        <prix>2.00</prix>
+        <statut>ANNULEE</statut>
+    </reservation>
+    <reservation id="RES103">
+        <clientId>CL004</clientId>
+        <parkingId>PARK005</parkingId>
+        <placeId>PL068</placeId>
+        <dateDebut>2026-12-05T08:00:00</dateDebut>
+        <duree>2</duree>
+        <prix>2.00</prix>
+        <statut>CONFIRMEE</statut>
+    </reservation>
+</reservations>

@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/api/reservations",
+    "headers": {
+      "Authorization": "Bearer <jeton>",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "spotId": 7,
+      "startTime": "2026-12-08T14:00:00",
+      "durationHours": 2,
+      "vehiclePlate": "215 TU 4521"
+    }
+  },
+  "response_201": {
+    "status": 201,
+    "Location": "http://127.0.0.1:8080/api/reservations/94",
+    "body": {
+      "id": 94,
+      "reference": "RES000094",
+      "userId": 2,
+      "userName": "Yassine Ben Salah",
+      "userEmail": "conducteur@parksmart.tn",
+      "parkingId": 1,
+      "parkingName": "Parking Centre-Ville Bab Bhar",
+      "parkingAddress": "Avenue Hédi Chaker, Bab Bhar",
+      "spotId": 7,
+      "spotCode": "A-07",
+      "spotType": "STANDARD",
+      "startTime": "2026-12-08T14:00:00",
+      "endTime": "2026-12-08T16:00:00",
+      "durationHours": 2,
+      "price": 5.0,
+      "status": "CONFIRMEE",
+      "vehiclePlate": "215 TU 4521",
+      "createdAt": "2026-12-05T10:47:42.4987275",
+      "cancelledAt": null,
+      "ticketNumber": "TCK-20261208-NK9Z9D"
+    }
+  },
+  "response_409_same_request": {
+    "status": 409,
+    "body": {
+      "status": 409,
+      "code": "RESERVATION_CONFLICT",
+      "message": "La place A-07 est déjà réservée sur tout ou partie de cette période.",
+      "details": [],
+      "path": "/reservations",
+      "timestamp": "2026-12-05T10:47:42"
+    }
+  },
+  "delete": {
+    "status": 204
+  }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.parksmart.ui.controller.driver.AssistantController" styleClass="card" spacing="14">
+    <HBox fx:id="headerBox" spacing="12" alignment="CENTER_LEFT"/>
+    <ScrollPane fx:id="scroll" fitToWidth="true" styleClass="chat-area" VBox.vgrow="ALWAYS">
+        <VBox fx:id="messages" spacing="16" style="-fx-padding: 18;"/>
+    </ScrollPane>
+    <FlowPane fx:id="suggestions" hgap="8" vgap="8"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="input" styleClass="chat-input" HBox.hgrow="ALWAYS"
+                   promptText="Ex. : Je cherche un parking près du centre-ville pour trois heures avec un budget limité."/>
+        <Button fx:id="sendButton" text="Envoyer" styleClass="btn-primary" defaultButton="true"/>
+    </HBox>
+</VBox>

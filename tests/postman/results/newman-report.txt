@@ -1,0 +1,357 @@
+newman
+
+ParkSmart AI - API REST
+
+□ 00 - Santé
+└ Health check
+  GET http://localhost:8080/api/health [200 OK, 358B, 30ms]
+  √  HTTP 200
+  √  Base UP
+
+□ 01 - Authentification
+└ Connexion conducteur
+  POST http://localhost:8080/api/auth/login [200 OK, 515B, 86ms]
+  √  HTTP 200
+  √  Rôle DRIVER, pas de hash exposé
+
+└ Connexion administrateur
+  POST http://localhost:8080/api/auth/login [200 OK, 516B, 85ms]
+  √  HTTP 200
+
+└ Connexion - mauvais mot de passe (401)
+  POST http://localhost:8080/api/auth/login [401 Unauthorized, 386B, 85ms]
+  √  HTTP 401
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Inscription d'un conducteur (201)
+  POST http://localhost:8080/api/auth/register [201 Created, 529B, 176ms]
+  √  HTTP 201
+
+└ Inscription - données invalides (400)
+  POST http://localhost:8080/api/auth/register [400 Bad Request, 733B, 5ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+  √  3 erreurs détaillées
+
+└ Profil courant
+  GET http://localhost:8080/api/auth/me [200 OK, 410B, 10ms]
+  √  HTTP 200
+
+└ Profil sans jeton (401)
+  GET http://localhost:8080/api/auth/me [401 Unauthorized, 416B, 4ms]
+  √  HTTP 401
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 02 - Parkings (CRUD)
+└ Lister les parkings
+  GET http://localhost:8080/api/parkings [200 OK, 3.82kB, 16ms]
+  √  HTTP 200
+  √  8 parkings actifs
+
+└ Filtres disponibles
+  GET http://localhost:8080/api/parkings/filters [200 OK, 413B, 11ms]
+  √  HTTP 200
+
+└ Rechercher les parkings disponibles
+  GET http://localhost:8080/api/parkings/search?zone=Centre-ville&duration=3&start=2026-12-24T10:00:00 [200 OK, 1.53kB, 17ms]
+  √  HTTP 200
+  √  Triés par prix croissant
+
+└ Recherche - durée invalide (400)
+  GET http://localhost:8080/api/parkings/search?duration=99 [400 Bad Request, 505B, 5ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Lire un parking
+  GET http://localhost:8080/api/parkings/1 [200 OK, 713B, 15ms]
+  √  HTTP 200
+  √  PARK001
+
+└ Places d'un parking avec disponibilité
+  GET http://localhost:8080/api/parkings/1/spots?start=2026-12-24T10:00:00&duration=2 [200 OK, 5.03kB, 15ms]
+  √  HTTP 200
+
+└ Parking inexistant (404)
+  GET http://localhost:8080/api/parkings/99999 [404 Not Found, 391B, 7ms]
+  √  HTTP 404
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Créer un parking - conducteur (403)
+  POST http://localhost:8080/api/parkings [403 Forbidden, 383B, 5ms]
+  √  HTTP 403
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Créer un parking (201)
+  POST http://localhost:8080/api/parkings [201 Created, 617B, 15ms]
+  √  HTTP 201
+  √  En-tête Location
+
+└ Créer un parking - code déjà utilisé (409)
+  POST http://localhost:8080/api/parkings [409 Conflict, 390B, 10ms]
+  √  HTTP 409
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Créer un parking - données invalides (400)
+  POST http://localhost:8080/api/parkings [400 Bad Request, 936B, 4ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Modifier un parking (200)
+  PUT http://localhost:8080/api/parkings/9 [200 OK, 569B, 17ms]
+  √  HTTP 200
+  √  Nom modifié
+
+□ 03 - Places (CRUD)
+└ Lister les places d'un parking
+  GET http://localhost:8080/api/spots?parkingId=1 [200 OK, 5.03kB, 11ms]
+  √  HTTP 200
+
+└ Lire une place
+  GET http://localhost:8080/api/spots/1 [200 OK, 432B, 6ms]
+  √  HTTP 200
+
+└ Créer une place (201)
+  POST http://localhost:8080/api/spots [201 Created, 483B, 23ms]
+  √  HTTP 201
+
+└ Créer une place - type inconnu (400)
+  POST http://localhost:8080/api/spots [400 Bad Request, 577B, 8ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Modifier une place - hors service (200)
+  PUT http://localhost:8080/api/spots/135 [200 OK, 433B, 12ms]
+  √  HTTP 200
+  √  HORS_SERVICE
+
+└ Supprimer une place (204)
+  DELETE http://localhost:8080/api/spots/135 [204 No Content, 181B, 19ms]
+  √  HTTP 204
+
+└ Place supprimée (404)
+  GET http://localhost:8080/api/spots/135 [404 Not Found, 380B, 8ms]
+  √  HTTP 404
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Supprimer le parking de test (204)
+  DELETE http://localhost:8080/api/parkings/9 [204 No Content, 181B, 13ms]
+  √  HTTP 204
+
+└ Parking supprimé (404)
+  GET http://localhost:8080/api/parkings/9 [404 Not Found, 383B, 8ms]
+  √  HTTP 404
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 04 - Réservations
+└ Créer une réservation (201)
+  POST http://localhost:8080/api/reservations [201 Created, 803B, 18ms]
+  √  HTTP 201
+  √  Confirmée, prix 7.50 TND, ticket généré
+
+└ Conflit de réservation - même place, période chevauchante (409)
+  POST http://localhost:8080/api/reservations [409 Conflict, 432B, 9ms]
+  √  HTTP 409
+  √  Erreur JSON uniforme (status, code, message)
+  √  Code RESERVATION_CONFLICT
+
+└ Réservation - données invalides (400)
+  POST http://localhost:8080/api/reservations [400 Bad Request, 778B, 4ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Réservation - JSON mal formé (400)
+  POST http://localhost:8080/api/reservations [400 Bad Request, 480B, 7ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Réservation sans authentification (401)
+  POST http://localhost:8080/api/reservations [401 Unauthorized, 421B, 6ms]
+  √  HTTP 401
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Lire la réservation
+  GET http://localhost:8080/api/reservations/89 [200 OK, 737B, 6ms]
+  √  HTTP 200
+
+└ Mes réservations
+  GET http://localhost:8080/api/reservations/me [200 OK, 3.77kB, 7ms]
+  √  HTTP 200
+
+└ Réservations d'un utilisateur
+  GET http://localhost:8080/api/users/2/reservations [200 OK, 3.77kB, 9ms]
+  √  HTTP 200
+
+└ Réservations d'un autre utilisateur (403)
+  GET http://localhost:8080/api/users/1/reservations [403 Forbidden, 412B, 3ms]
+  √  HTTP 403
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Modifier la réservation - 4 h (200)
+  PUT http://localhost:8080/api/reservations/89 [200 OK, 738B, 14ms]
+  √  HTTP 200
+  √  Prix recalculé 10.00
+
+└ Ticket de la réservation
+  GET http://localhost:8080/api/reservations/89/ticket [200 OK, 11.38kB, 29ms]
+  √  HTTP 200
+  √  QR Code présent
+
+└ Annuler la réservation - DELETE (204)
+  DELETE http://localhost:8080/api/reservations/89 [204 No Content, 181B, 8ms]
+  √  HTTP 204
+
+└ Historique conservé : statut ANNULEE
+  GET http://localhost:8080/api/reservations/89 [200 OK, 753B, 6ms]
+  √  HTTP 200
+  √  ANNULEE
+
+└ Annuler à nouveau (409)
+  DELETE http://localhost:8080/api/reservations/89 [409 Conflict, 441B, 5ms]
+  √  HTTP 409
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Place libérée : nouvelle réservation possible (201)
+  POST http://localhost:8080/api/reservations [201 Created, 793B, 12ms]
+  √  HTTP 201
+
+└ Annulation explicite - PUT /cancel (200)
+  PUT http://localhost:8080/api/reservations/90/cancel [200 OK, 751B, 7ms]
+  √  HTTP 200
+
+└ Toutes les réservations (ADMIN)
+  GET http://localhost:8080/api/reservations?status=CONFIRMEE [200 OK, 25.94kB, 9ms]
+  √  HTTP 200
+
+└ Réservation inexistante (404)
+  GET http://localhost:8080/api/reservations/999999 [404 Not Found, 406B, 5ms]
+  √  HTTP 404
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 05 - Tarifs
+└ Lister les tarifs
+  GET http://localhost:8080/api/tariffs [200 OK, 2.13kB, 6ms]
+  √  HTTP 200
+
+└ Devis - 3 h place électrique
+  GET http://localhost:8080/api/tariffs/quote?parkingId=1&duration=3&spotType=ELECTRIQUE [200 OK, 526B, 11ms]
+  √  HTTP 200
+  √  9.38 TND
+
+└ Modifier un tarif (200)
+  PUT http://localhost:8080/api/tariffs/7 [200 OK, 447B, 7ms]
+  √  HTTP 200
+
+└ Modifier un tarif - incohérent (400)
+  PUT http://localhost:8080/api/tariffs/7 [400 Bad Request, 533B, 4ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 06 - Utilisateurs (ADMIN)
+└ Lister les utilisateurs
+  GET http://localhost:8080/api/users [200 OK, 1.89kB, 17ms]
+  √  HTTP 200
+
+└ Lister les utilisateurs - conducteur (403)
+  GET http://localhost:8080/api/users [403 Forbidden, 380B, 3ms]
+  √  HTTP 403
+  √  Erreur JSON uniforme (status, code, message)
+
+└ Créer un utilisateur (201)
+  POST http://localhost:8080/api/users [201 Created, 459B, 91ms]
+  √  HTTP 201
+
+└ Modifier un utilisateur (200)
+  PUT http://localhost:8080/api/users/10 [200 OK, 410B, 13ms]
+  √  HTTP 200
+
+└ Supprimer un utilisateur (204)
+  DELETE http://localhost:8080/api/users/10 [204 No Content, 181B, 12ms]
+  √  HTTP 204
+
+└ Utilisateur supprimé (404)
+  GET http://localhost:8080/api/users/10 [404 Not Found, 390B, 10ms]
+  √  HTTP 404
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 07 - Statistiques
+└ Statistiques (ADMIN)
+  GET http://localhost:8080/api/stats [200 OK, 2.58kB, 100ms]
+  √  HTTP 200
+  √  Indicateurs présents
+
+└ Statistiques - conducteur (403)
+  GET http://localhost:8080/api/stats [403 Forbidden, 380B, 2ms]
+  √  HTTP 403
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 08 - Assistant IA
+└ Statut de l'assistant
+  GET http://localhost:8080/api/assistant/status [200 OK, 334B, 3ms]
+  √  HTTP 200
+
+└ Demande en langage naturel
+  POST http://localhost:8080/api/assistant/ask [200 OK, 1.61kB, 1102ms]
+  √  HTTP 200
+  √  Critères extraits
+  √  Recommandations issues de la base
+
+└ Demande vide (400)
+  POST http://localhost:8080/api/assistant/ask [400 Bad Request, 471B, 5ms]
+  √  HTTP 400
+  √  Erreur JSON uniforme (status, code, message)
+
+□ 09 - Module XML (ADMIN)
+└ Valider reservations.xml
+  GET http://localhost:8080/api/xml/validate [200 OK, 281B, 14ms]
+  √  HTTP 200
+  √  Document valide
+
+└ Valider le document invalide
+  GET http://localhost:8080/api/xml/validate?file=invalid [200 OK, 2.27kB, 16ms]
+  √  HTTP 200
+  √  Document invalide avec erreurs
+
+└ XPath //reservation[@id='RES001']
+  GET http://localhost:8080/api/xml/reservations?id=RES001 [200 OK, 525B, 19ms]
+  √  HTTP 200
+  √  1 résultat
+
+└ XPath //reservation[statut='CONFIRMEE']
+  GET http://localhost:8080/api/xml/reservations?statut=CONFIRMEE [200 OK, 1.3kB, 19ms]
+  √  HTTP 200
+  √  5 résultats
+
+└ XPath //reservation[duree > 2]
+  GET http://localhost:8080/api/xml/reservations?minDuree=2 [200 OK, 1.47kB, 19ms]
+  √  HTTP 200
+  √  6 résultats
+
+└ Export JAXB de la base en XML
+  GET http://localhost:8080/api/xml/export [200 OK, 31.84kB, 78ms]
+  √  HTTP 200
+  √  XML produit
+
+└ Module XML - conducteur (403)
+  GET http://localhost:8080/api/xml/validate [403 Forbidden, 387B, 4ms]
+  √  HTTP 403
+  √  Erreur JSON uniforme (status, code, message)
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 69 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 69 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                 69 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                117 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 3.7s                                         │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 114.94kB (approx)                           │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 35ms [min: 2ms, max: 1102ms, s.d.: 132ms] │
+└──────────────────────────────────────────────────────────────────┘

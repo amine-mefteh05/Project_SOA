@@ -1,0 +1,19 @@
+
+=== 1. calculatePrice(parkingId=1, durationHours=3, spotType=ELECTRIQUE) ===
+   → 9.38 TND  (3 h × 2.50 TND = 7.50 TND ; type Électrique (borne) × 1.25 → 9.38 TND)
+
+=== 2. validateReservation(spotId=5, demain 10:00, 2 h) ===
+   → valide = true, prix estimé = 6.25, erreurs = []
+
+=== 3. validateReservation avec des données invalides ===
+   → valide = false
+     - La date de début ne peut pas être dans le passé.
+     - La durée doit être comprise entre 1 et 72 heures.
+     - Immatriculation invalide (4 à 15 caractères alphanumériques, ex. 123 TU 4567).
+     - Place introuvable (id = 424242).
+
+=== 4. generateTicket(reservationId=5) ===
+   → ticket TCK-20261205-WJFMCS | Parking Sfax El Jadida place A-06 | QR = PARKSMART|TCK-20261205-WJFMCS|c129017d853c2409a20cb7ac5738f7c7 | image PNG 10580 car. base64
+
+=== 5. generateTicket(reservationId=82) → SOAP Fault attendu ===
+   → SOAP Fault reçu : code = RESERVATION_NOT_CONFIRMED | message = La réservation RES000082 est annulée : aucun ticket ne peut être délivré.

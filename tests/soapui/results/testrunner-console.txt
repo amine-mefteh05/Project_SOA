@@ -1,0 +1,106 @@
+﻿testrunner.bat : OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=permit; support was removed in 17.0
+Au caractère Ligne:1 : 539
++ ... ME = $null; & "C:\Program Files\SmartBear\SoapUI-5.10.0\bin\testrunne ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (OpenJDK 64-Bit ...removed in 17.0:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+SoapUI 5.10.0 TestCase Runner
+10:22:53,251 INFO  [DefaultSoapUICore] initialized soapui-settings from [C:\Users\lenovo\soapui-settings.xml]
+10:22:54,155 INFO  [PluginManager] Adding plugin from [C:\Users\lenovo\.soapuios\plugins\ready-mqtt-plugin-dist.jar]
+10:22:54,155 INFO  [PluginManager] Adding plugin from [C:\Users\lenovo\.soapuios\plugins\readyapi-postman-1.0.1.jar]
+10:22:54,877 INFO  [PluginManager] Adding plugin from [C:\Users\lenovo\.soapuios\plugins\ready-uxm-plugin-os-1.0.3.jar]
+10:22:55,283 INFO  [PluginManager] 3 plugins loaded in 1126 ms
+10:22:55,283 INFO  [DefaultSoapUICore] All plugins loaded
+10:22:56,222 INFO  [WsdlProject] Loaded project from [file:/C:/Users/lenovo/Desktop/Architecture%20SOA%20et%20services%20web/projet%20soa/tests/soapui/ParkSmartAI-soapui-project.xml]
+10:22:56,226 INFO  [SoapUITestCaseRunner] Running SoapUI tests in project [ParkSmart AI - SOAP]
+10:22:56,226 INFO  [SoapUITestCaseRunner] Running Project [ParkSmart AI - SOAP], runType = SEQUENTIAL
+10:22:56,239 INFO  [SoapUITestCaseRunner] Running SoapUI testcase [1 - Consultation du WSDL et calculatePrice]
+10:22:56,249 INFO  [SoapUITestCaseRunner] running step [calculatePrice 3 h place �lectrique]
+Progress: 1 - Caching Definition from url [http://localhost:8081/ws/parking?wsdl]
+10:22:56,428 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/xop.xsd with targetNamespace http://www.w3.org/2004/08/xop/include
+10:22:56,445 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/XMLSchema.xsd with targetNamespace http://www.w3.org/2001/XMLSchema
+10:22:56,448 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/xml.xsd with targetNamespace http://www.w3.org/XML/1998/namespace
+10:22:56,450 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/swaref.xsd with targetNamespace http://ws-i.org/profiles/basic/1.1/xsd
+10:22:56,452 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/xmime200505.xsd with targetNamespace http://www.w3.org/2005/05/xmlmime
+10:22:56,455 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/xmime200411.xsd with targetNamespace http://www.w3.org/2004/11/xmlmime
+10:22:56,457 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/soapEnvelope.xsd with targetNamespace http://schemas.xmlsoap.org/soap/envelope/
+10:22:56,459 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/soapEncoding.xsd with targetNamespace http://schemas.xmlsoap.org/soap/encoding/
+10:22:56,461 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/soapEnvelope12.xsd with targetNamespace http://www.w3.org/2003/05/soap-envelope
+10:22:56,464 INFO  [SchemaUtils] Added default schema from file:/C:/Program%20Files/SmartBear/SoapUI-5.10.0/bin/soapui-5.10.0.jar!/com/eviware/soapui/resources/xsds/soapEncoding12.xsd with targetNamespace http://www.w3.org/2003/05/soap-encoding
+Progress: 2 - Loading [http://localhost:8081/ws/parking?wsdl]
+10:22:56,464 DEBUG [WsdlLoader] Getting wsdl component from [http://localhost:8081/ws/parking?wsdl]
+Progress: 2 - Loading [http://localhost:8081/ws/parking?xsd=1]
+10:22:56,485 DEBUG [WsdlLoader] Getting wsdl component from [http://localhost:8081/ws/parking?xsd=1]
+Progress: 1 - Loading Definition from cache
+10:22:56,502 DEBUG [AbstractDefinitionContext] Loading Definition...
+10:22:56,510 DEBUG [WsdlInterfaceDefinition] Loading WSDL: http://localhost:8081/ws/parking?wsdl
+10:22:56,511 DEBUG [AbstractWsdlDefinitionLoader] Returning baseInputSource [http://localhost:8081/ws/parking?wsdl]
+Retrieving document at 'http://localhost:8081/ws/parking?wsdl'.
+Retrieving schema at 'http://localhost:8081/ws/parking?xsd=1', relative to 'http://localhost:8081/ws/parking?wsdl'.
+10:22:56,541 DEBUG [AbstractWsdlDefinitionLoader] Returning latest import URI [http://localhost:8081/ws/parking?xsd=1]
+10:22:56,554 INFO  [SchemaUtils] Loading schema types from [http://localhost:8081/ws/parking?wsdl]
+10:22:56,556 INFO  [SchemaUtils] Getting schema http://localhost:8081/ws/parking?wsdl
+10:22:56,559 INFO  [SchemaUtils] Getting schema http://localhost:8081/ws/parking?xsd=1
+10:22:56,690 DEBUG [AbstractDefinitionContext] Loaded Definition: ok
+10:22:56,716 INFO  [SoapUITestCaseRunner] Assertion [SOAP Response] has status VALID
+10:22:56,716 INFO  [SoapUITestCaseRunner] Assertion [Not SOAP Fault] has status VALID
+10:22:56,716 INFO  [SoapUITestCaseRunner] Assertion [Conformit� au WSDL/XSD] has status VALID
+10:22:56,716 INFO  [SoapUITestCaseRunner] Assertion [Contient <totalPrice>9.38</totalPrice>] has status VALID
+10:22:56,716 INFO  [SoapUITestCaseRunner] Assertion [Contient <multiplier>1.25</multiplier>] has status VALID
+10:22:56,716 INFO  [SoapUITestCaseRunner] running step [calculatePrice 26 h (plafond journalier)]
+10:22:56,735 INFO  [SoapUITestCaseRunner] Assertion [SOAP Response] has status VALID
+10:22:56,736 INFO  [SoapUITestCaseRunner] Assertion [Not SOAP Fault] has status VALID
+10:22:56,736 INFO  [SoapUITestCaseRunner] Assertion [Contient <fullDays>1</fullDays>] has status VALID
+10:22:56,736 INFO  [SoapUITestCaseRunner] Assertion [Contient <totalPrice>23.00</totalPrice>] has status VALID
+10:22:56,743 INFO  [SoapUITestCaseRunner] Finished running SoapUI testcase [1 - Consultation du WSDL et calculatePrice], time taken: 477ms, status: FINISHED
+10:22:56,745 INFO  [SoapUITestCaseRunner] Running SoapUI testcase [2 - validateReservation]
+10:22:56,745 INFO  [SoapUITestCaseRunner] running step [Demande valide]
+10:22:57,650 INFO  [SoapUITestCaseRunner] Assertion [SOAP Response] has status VALID
+10:22:57,651 INFO  [SoapUITestCaseRunner] Assertion [Not SOAP Fault] has status VALID
+10:22:57,651 INFO  [SoapUITestCaseRunner] Assertion [Contient <valid>true</valid>] has status VALID
+10:22:57,651 INFO  [SoapUITestCaseRunner] Assertion [Contient <estimatedPrice>6.25</estimatedPrice>] has status VALID
+10:22:57,651 INFO  [SoapUITestCaseRunner] running step [Demande invalide (valid=false + erreurs)]
+10:22:57,660 INFO  [SoapUITestCaseRunner] Assertion [SOAP Response] has status VALID
+10:22:57,660 INFO  [SoapUITestCaseRunner] Assertion [Not SOAP Fault] has status VALID
+10:22:57,660 INFO  [SoapUITestCaseRunner] Assertion [Contient <valid>false</valid>] has status VALID
+10:22:57,660 INFO  [SoapUITestCaseRunner] Assertion [Contient Place introuvable] has status VALID
+10:22:57,662 INFO  [SoapUITestCaseRunner] Finished running SoapUI testcase [2 - validateReservation], time taken: 914ms, status: FINISHED
+10:22:57,662 INFO  [SoapUITestCaseRunner] Running SoapUI testcase [3 - generateTicket]
+10:22:57,662 INFO  [SoapUITestCaseRunner] running step [Ticket d'une r�servation confirm�e]
+10:22:57,692 INFO  [SoapUITestCaseRunner] Assertion [SOAP Response] has status VALID
+10:22:57,692 INFO  [SoapUITestCaseRunner] Assertion [Not SOAP Fault] has status VALID
+10:22:57,692 INFO  [SoapUITestCaseRunner] Assertion [Contient <ticketNumber>TCK-] has status VALID
+10:22:57,692 INFO  [SoapUITestCaseRunner] Assertion [Contient <qrContent>PARKSMART|] has status VALID
+10:22:57,693 INFO  [SoapUITestCaseRunner] Assertion [Contient <qrCodePng>] has status VALID
+10:22:57,694 INFO  [SoapUITestCaseRunner] Finished running SoapUI testcase [3 - generateTicket], time taken: 29ms, status: FINISHED
+10:22:57,695 INFO  [SoapUITestCaseRunner] Running SoapUI testcase [4 - SOAP Faults personnalis�s (@WebFault)]
+10:22:57,695 INFO  [SoapUITestCaseRunner] running step [generateTicket - r�servation introuvable]
+10:22:57,906 INFO  [SoapUITestCaseRunner] Assertion [SOAP Fault] has status VALID
+10:22:57,906 INFO  [SoapUITestCaseRunner] Assertion [Contient <code>RESERVATION_NOT_FOUND</code>] has status VALID
+10:22:57,906 INFO  [SoapUITestCaseRunner] running step [generateTicket - r�servation annul�e]
+10:22:57,922 INFO  [SoapUITestCaseRunner] Assertion [SOAP Fault] has status VALID
+10:22:57,922 INFO  [SoapUITestCaseRunner] Assertion [Contient <code>RESERVATION_NOT_CONFIRMED</code>] has status VALID
+10:22:57,922 INFO  [SoapUITestCaseRunner] running step [calculatePrice - dur�e hors bornes]
+10:22:57,935 INFO  [SoapUITestCaseRunner] Assertion [SOAP Fault] has status VALID
+10:22:57,936 INFO  [SoapUITestCaseRunner] Assertion [Contient <code>VALIDATION_ERROR</code>] has status VALID
+10:22:57,936 INFO  [SoapUITestCaseRunner] running step [calculatePrice - parking inexistant]
+10:22:57,951 INFO  [SoapUITestCaseRunner] Assertion [SOAP Fault] has status VALID
+10:22:57,952 INFO  [SoapUITestCaseRunner] Assertion [Contient <code>PARKING_NOT_FOUND</code>] has status VALID
+10:22:57,952 INFO  [SoapUITestCaseRunner] running step [validateReservation - requ�te vide]
+10:22:57,962 INFO  [SoapUITestCaseRunner] Assertion [SOAP Fault] has status VALID
+10:22:57,962 INFO  [SoapUITestCaseRunner] Assertion [Contient <code>INVALID_REQUEST</code>] has status VALID
+10:22:57,963 INFO  [SoapUITestCaseRunner] Finished running SoapUI testcase [4 - SOAP Faults personnalis�s (@WebFault)], time taken: 262ms, status: FINISHED
+10:22:57,968 INFO  [SoapUITestCaseRunner] Project [ParkSmart AI - SOAP] finished with status [FINISHED] in 1734ms
+
+SoapUI 5.10.0 TestCaseRunner Summary
+-----------------------------
+Time Taken: 1741ms
+Total TestSuites: 1
+Total TestCases: 4 (0 failed)
+Total TestSteps: 10
+Total Request Assertions: 32
+Total Failed Assertions: 0
+Total Exported Results: 0
+10:22:57,976 WARN  [Tools] Could not delete temporary directory C:\Users\lenovo\AppData\Local\Temp\a8e643d6-5d56-4098-8823-35715d7d9e13
+10:22:57,976 WARN  [Tools] Could not delete temporary directory C:\Users\lenovo\AppData\Local\Temp\a8e643d6-5d56-4098-8823-35715d7d9e13

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="ParkSmart AI - API REST" tests="69" time="2.445">
+  <testsuite name="00 - Santé / Health check" id="39e89211-6e54-4fda-9d4d-3672d27cfa28" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.030">
+    <testcase name="HTTP 200" time="0.030" classname="00SanteHealthCheck"/>
+    <testcase name="Base UP" time="0.030" classname="00SanteHealthCheck"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Connexion conducteur" id="a2804b06-d2ad-44bb-a8b5-fee0431347ba" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.086">
+    <testcase name="HTTP 200" time="0.086" classname="01AuthentificationConnexionConducteur"/>
+    <testcase name="Rôle DRIVER, pas de hash exposé" time="0.086" classname="01AuthentificationConnexionConducteur"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Connexion administrateur" id="a7bfc6c4-ddf0-48ef-8fe2-4c9ebf327d39" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.085">
+    <testcase name="HTTP 200" time="0.085" classname="01AuthentificationConnexionAdministrateur"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Connexion - mauvais mot de passe (401)" id="d31d2dc3-689c-4d35-a3c9-a66d41e712a1" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.085">
+    <testcase name="HTTP 401" time="0.085" classname="01AuthentificationConnexionMauvaisMotDePasse401"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.085" classname="01AuthentificationConnexionMauvaisMotDePasse401"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Inscription d'un conducteur (201)" id="f289e9cc-9ca7-4bbd-a224-d529a43d756e" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.176">
+    <testcase name="HTTP 201" time="0.176" classname="01AuthentificationInscriptionDunConducteur201"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Inscription - données invalides (400)" id="e73fcd49-caf8-447f-bc2d-792da7041992" timestamp="2026-12-04T09:22:41.136Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="01AuthentificationInscriptionDonneesInvalides400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.005" classname="01AuthentificationInscriptionDonneesInvalides400"/>
+    <testcase name="3 erreurs détaillées" time="0.005" classname="01AuthentificationInscriptionDonneesInvalides400"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Profil courant" id="93007b1b-1a63-4528-84bf-759f5055e7de" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="01AuthentificationProfilCourant"/>
+  </testsuite>
+  <testsuite name="01 - Authentification / Profil sans jeton (401)" id="090f4d12-d6f6-489b-892e-b0af7f7fe062" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 401" time="0.004" classname="01AuthentificationProfilSansJeton401"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.004" classname="01AuthentificationProfilSansJeton401"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Lister les parkings" id="f6f010fb-9674-4985-98cc-b1f977323eeb" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 200" time="0.016" classname="02ParkingsCrudListerLesParkings"/>
+    <testcase name="8 parkings actifs" time="0.016" classname="02ParkingsCrudListerLesParkings"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Filtres disponibles" id="13b67eda-bdba-4b92-9f9a-1240fea4e77c" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="02ParkingsCrudFiltresDisponibles"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Rechercher les parkings disponibles" id="1094b647-00fc-4c62-a209-6f0928bd44e5" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="HTTP 200" time="0.017" classname="02ParkingsCrudRechercherLesParkingsDisponibles"/>
+    <testcase name="Triés par prix croissant" time="0.017" classname="02ParkingsCrudRechercherLesParkingsDisponibles"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Recherche - durée invalide (400)" id="8d2b2b9f-e5ff-4de8-934c-4de63064f7b1" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="02ParkingsCrudRechercheDureeInvalide400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.005" classname="02ParkingsCrudRechercheDureeInvalide400"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Lire un parking" id="1a51a2cd-decd-4644-9300-f8c0758febe6" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 200" time="0.015" classname="02ParkingsCrudLireUnParking"/>
+    <testcase name="PARK001" time="0.015" classname="02ParkingsCrudLireUnParking"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Places d'un parking avec disponibilité" id="88680d24-8ed8-4b55-9e05-83244c966c17" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 200" time="0.015" classname="02ParkingsCrudPlacesDunParkingAvecDisponibilite"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Parking inexistant (404)" id="0a1b6938-0756-4e7a-ba47-13d5d62babb1" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 404" time="0.007" classname="02ParkingsCrudParkingInexistant404"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.007" classname="02ParkingsCrudParkingInexistant404"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Créer un parking - conducteur (403)" id="8b2dfb20-27e7-4efb-a21a-ce5d6fff8dab" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 403" time="0.005" classname="02ParkingsCrudCreerUnParkingConducteur403"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.005" classname="02ParkingsCrudCreerUnParkingConducteur403"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Créer un parking (201)" id="fa5cbf86-e42a-40b9-8e57-9cb763958df9" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 201" time="0.015" classname="02ParkingsCrudCreerUnParking201"/>
+    <testcase name="En-tête Location" time="0.015" classname="02ParkingsCrudCreerUnParking201"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Créer un parking - code déjà utilisé (409)" id="e4b94965-907c-4882-a1c2-59a3863010bd" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 409" time="0.010" classname="02ParkingsCrudCreerUnParkingCodeDejaUtilise409"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.010" classname="02ParkingsCrudCreerUnParkingCodeDejaUtilise409"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Créer un parking - données invalides (400)" id="da21cf18-b7dd-4a28-a41d-8414c1b188e0" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="02ParkingsCrudCreerUnParkingDonneesInvalides400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.004" classname="02ParkingsCrudCreerUnParkingDonneesInvalides400"/>
+  </testsuite>
+  <testsuite name="02 - Parkings (CRUD) / Modifier un parking (200)" id="d4879f0a-6c26-429f-99be-4546210e46b5" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="HTTP 200" time="0.017" classname="02ParkingsCrudModifierUnParking200"/>
+    <testcase name="Nom modifié" time="0.017" classname="02ParkingsCrudModifierUnParking200"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Lister les places d'un parking" id="f1f1b087-a63f-43bd-b31d-61bc7fe391fb" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="03PlacesCrudListerLesPlacesDunParking"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Lire une place" id="e66fede9-a683-4869-8da1-65af56d159cf" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="03PlacesCrudLireUnePlace"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Créer une place (201)" id="45d37248-10ec-4446-baba-e0d067e73c47" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.023">
+    <testcase name="HTTP 201" time="0.023" classname="03PlacesCrudCreerUnePlace201"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Créer une place - type inconnu (400)" id="77175e22-93d4-476f-a2de-d192fdd8e121" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="03PlacesCrudCreerUnePlaceTypeInconnu400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.008" classname="03PlacesCrudCreerUnePlaceTypeInconnu400"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Modifier une place - hors service (200)" id="34dccc5e-ccc5-4e9c-a4de-dd8f9bd0795e" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="03PlacesCrudModifierUnePlaceHorsService200"/>
+    <testcase name="HORS_SERVICE" time="0.012" classname="03PlacesCrudModifierUnePlaceHorsService200"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Supprimer une place (204)" id="74eeac4e-c60b-4226-9188-643727aa6858" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 204" time="0.019" classname="03PlacesCrudSupprimerUnePlace204"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Place supprimée (404)" id="eca1ebc9-a8b6-400f-aff6-f529745c8462" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 404" time="0.008" classname="03PlacesCrudPlaceSupprimee404"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.008" classname="03PlacesCrudPlaceSupprimee404"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Supprimer le parking de test (204)" id="8eb30c27-89bc-4438-a7b7-289bbba841ab" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 204" time="0.013" classname="03PlacesCrudSupprimerLeParkingDeTest204"/>
+  </testsuite>
+  <testsuite name="03 - Places (CRUD) / Parking supprimé (404)" id="b8880ff4-3bc0-49b8-9974-64e348b9e922" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 404" time="0.008" classname="03PlacesCrudParkingSupprime404"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.008" classname="03PlacesCrudParkingSupprime404"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Créer une réservation (201)" id="371ba712-fe0d-445b-8c8a-cd461c32cbdf" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 201" time="0.018" classname="04ReservationsCreerUneReservation201"/>
+    <testcase name="Confirmée, prix 7.50 TND, ticket généré" time="0.018" classname="04ReservationsCreerUneReservation201"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Conflit de réservation - même place, période chevauchante (409)" id="2f48254e-f9f9-41f8-82eb-e2d53a216c42" timestamp="2026-12-04T09:22:41.136Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 409" time="0.009" classname="04ReservationsConflitDeReservationMemePlacePeriodeChevauchante409"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.009" classname="04ReservationsConflitDeReservationMemePlacePeriodeChevauchante409"/>
+    <testcase name="Code RESERVATION_CONFLICT" time="0.009" classname="04ReservationsConflitDeReservationMemePlacePeriodeChevauchante409"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Réservation - données invalides (400)" id="2831462c-a878-4ece-b358-a97d554ea804" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="04ReservationsReservationDonneesInvalides400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.004" classname="04ReservationsReservationDonneesInvalides400"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Réservation - JSON mal formé (400)" id="85e51bfb-d6e1-45b6-bce6-699fe0f6dfab" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="04ReservationsReservationJsonMalForme400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.007" classname="04ReservationsReservationJsonMalForme400"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Réservation sans authentification (401)" id="e2d0fb69-c1c6-47c6-8e35-2a229ad2bb25" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 401" time="0.006" classname="04ReservationsReservationSansAuthentification401"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.006" classname="04ReservationsReservationSansAuthentification401"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Lire la réservation" id="b17db188-c7e5-4cf8-9d3a-6627232c55b4" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="04ReservationsLireLaReservation"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Mes réservations" id="18a9600c-12d0-4963-aa84-0b0fa919f997" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 200" time="0.007" classname="04ReservationsMesReservations"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Réservations d'un utilisateur" id="aa21bbb8-bfc4-461b-a157-d799807aec23" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="04ReservationsReservationsDunUtilisateur"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Réservations d'un autre utilisateur (403)" id="fb1dd203-35f0-43ad-a1e9-64b77692d441" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 403" time="0.003" classname="04ReservationsReservationsDunAutreUtilisateur403"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.003" classname="04ReservationsReservationsDunAutreUtilisateur403"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Modifier la réservation - 4 h (200)" id="55063383-06cb-4741-a944-b53734962715" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 200" time="0.014" classname="04ReservationsModifierLaReservation4H200"/>
+    <testcase name="Prix recalculé 10.00" time="0.014" classname="04ReservationsModifierLaReservation4H200"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Ticket de la réservation" id="51732a56-e813-4ca2-ae2d-6e40f46a61ea" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.029">
+    <testcase name="HTTP 200" time="0.029" classname="04ReservationsTicketDeLaReservation"/>
+    <testcase name="QR Code présent" time="0.029" classname="04ReservationsTicketDeLaReservation"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Annuler la réservation - DELETE (204)" id="a0e3ed2e-eb31-45a2-a322-560c375e2b82" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 204" time="0.008" classname="04ReservationsAnnulerLaReservationDelete204"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Historique conservé : statut ANNULEE" id="29d1b5bc-a87e-4e27-bbd1-154dbf4e3867" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="04ReservationsHistoriqueConserveStatutAnnulee"/>
+    <testcase name="ANNULEE" time="0.006" classname="04ReservationsHistoriqueConserveStatutAnnulee"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Annuler à nouveau (409)" id="5c0d53e7-3623-462e-8b2c-387b2167206c" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 409" time="0.005" classname="04ReservationsAnnulerANouveau409"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.005" classname="04ReservationsAnnulerANouveau409"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Place libérée : nouvelle réservation possible (201)" id="df95f4bb-deab-43a8-87cf-0286dcaaf87c" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 201" time="0.012" classname="04ReservationsPlaceLibereeNouvelleReservationPossible201"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Annulation explicite - PUT /cancel (200)" id="e676fd00-5eb8-4d62-afef-b4c8b83bbdab" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 200" time="0.007" classname="04ReservationsAnnulationExplicitePutCancel200"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Toutes les réservations (ADMIN)" id="93387054-b1ed-42bf-bcc0-50d9a4fe3747" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="04ReservationsToutesLesReservationsAdmin"/>
+  </testsuite>
+  <testsuite name="04 - Réservations / Réservation inexistante (404)" id="46ba6f6a-fadb-4b72-b31d-ac328b63ac2b" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 404" time="0.005" classname="04ReservationsReservationInexistante404"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.005" classname="04ReservationsReservationInexistante404"/>
+  </testsuite>
+  <testsuite name="05 - Tarifs / Lister les tarifs" id="45e4dff4-a3c1-4683-a14c-811e021fd3d0" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="05TarifsListerLesTarifs"/>
+  </testsuite>
+  <testsuite name="05 - Tarifs / Devis - 3 h place électrique" id="22dc9c58-3c1f-4988-b07e-aa0cab2bf1c3" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="05TarifsDevis3HPlaceElectrique"/>
+    <testcase name="9.38 TND" time="0.011" classname="05TarifsDevis3HPlaceElectrique"/>
+  </testsuite>
+  <testsuite name="05 - Tarifs / Modifier un tarif (200)" id="bac8ed3a-0964-4c19-a328-ae7d0f50e08e" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 200" time="0.007" classname="05TarifsModifierUnTarif200"/>
+  </testsuite>
+  <testsuite name="05 - Tarifs / Modifier un tarif - incohérent (400)" id="13adf9fc-4b5b-4a92-8ef7-2058bc0c6972" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="05TarifsModifierUnTarifIncoherent400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.004" classname="05TarifsModifierUnTarifIncoherent400"/>
+  </testsuite>
+  <testsuite name="06 - Utilisateurs (ADMIN) / Lister les utilisateurs" id="f264e6d1-33c4-462d-ab17-e6529085fb8b" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.017">
+    <testcase name="HTTP 200" time="0.017" classname="06UtilisateursAdminListerLesUtilisateurs"/>
+  </testsuite>
+  <testsuite name="06 - Utilisateurs (ADMIN) / Lister les utilisateurs - conducteur (403)" id="f11cb7d6-2bb2-4dbd-92a7-11fa72964af1" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 403" time="0.003" classname="06UtilisateursAdminListerLesUtilisateursConducteur403"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.003" classname="06UtilisateursAdminListerLesUtilisateursConducteur403"/>
+  </testsuite>
+  <testsuite name="06 - Utilisateurs (ADMIN) / Créer un utilisateur (201)" id="9b17d29c-5cb9-4e7e-baee-5f2cbd8421d6" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.091">
+    <testcase name="HTTP 201" time="0.091" classname="06UtilisateursAdminCreerUnUtilisateur201"/>
+  </testsuite>
+  <testsuite name="06 - Utilisateurs (ADMIN) / Modifier un utilisateur (200)" id="aed52135-bb26-4916-a67b-ab12e15e6569" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 200" time="0.013" classname="06UtilisateursAdminModifierUnUtilisateur200"/>
+  </testsuite>
+  <testsuite name="06 - Utilisateurs (ADMIN) / Supprimer un utilisateur (204)" id="d0f83a7f-e1b4-4bc5-9a1f-33db9fda29bb" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 204" time="0.012" classname="06UtilisateursAdminSupprimerUnUtilisateur204"/>
+  </testsuite>
+  <testsuite name="06 - Utilisateurs (ADMIN) / Utilisateur supprimé (404)" id="8865f829-e605-4e5a-b117-16d3a12839d7" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 404" time="0.010" classname="06UtilisateursAdminUtilisateurSupprime404"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.010" classname="06UtilisateursAdminUtilisateurSupprime404"/>
+  </testsuite>
+  <testsuite name="07 - Statistiques / Statistiques (ADMIN)" id="65cad029-3366-453c-9cbf-a560b5a54445" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.100">
+    <testcase name="HTTP 200" time="0.100" classname="07StatistiquesStatistiquesAdmin"/>
+    <testcase name="Indicateurs présents" time="0.100" classname="07StatistiquesStatistiquesAdmin"/>
+  </testsuite>
+  <testsuite name="07 - Statistiques / Statistiques - conducteur (403)" id="3ea3076f-11a5-4fba-b43f-58d09ee7f754" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 403" time="0.002" classname="07StatistiquesStatistiquesConducteur403"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.002" classname="07StatistiquesStatistiquesConducteur403"/>
+  </testsuite>
+  <testsuite name="08 - Assistant IA / Statut de l'assistant" id="78f0c366-1a53-4087-aecc-fce4b9e3c2d3" timestamp="2026-12-04T09:22:41.136Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 200" time="0.003" classname="08AssistantIaStatutDeLassistant"/>
+  </testsuite>
+  <testsuite name="08 - Assistant IA / Demande en langage naturel" id="894da3a8-c0a4-45aa-b990-34c2a57a9828" timestamp="2026-12-04T09:22:41.136Z" tests="3" failures="0" errors="0" time="1.102">
+    <testcase name="HTTP 200" time="1.102" classname="08AssistantIaDemandeEnLangageNaturel"/>
+    <testcase name="Critères extraits" time="1.102" classname="08AssistantIaDemandeEnLangageNaturel"/>
+    <testcase name="Recommandations issues de la base" time="1.102" classname="08AssistantIaDemandeEnLangageNaturel"/>
+  </testsuite>
+  <testsuite name="08 - Assistant IA / Demande vide (400)" id="3975fb4d-fa3f-4686-80ed-6f06b4fccdc4" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="08AssistantIaDemandeVide400"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.005" classname="08AssistantIaDemandeVide400"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / Valider reservations.xml" id="d9a508ad-7583-4242-916d-fb95fcff1f9f" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 200" time="0.014" classname="09ModuleXmlAdminValiderReservationsXml"/>
+    <testcase name="Document valide" time="0.014" classname="09ModuleXmlAdminValiderReservationsXml"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / Valider le document invalide" id="8ecd7cb6-c351-4e2a-915e-c502018aac73" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 200" time="0.016" classname="09ModuleXmlAdminValiderLeDocumentInvalide"/>
+    <testcase name="Document invalide avec erreurs" time="0.016" classname="09ModuleXmlAdminValiderLeDocumentInvalide"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / XPath //reservation[@id='RES001']" id="a8388e93-54ec-4298-a0e6-19f2d64202a3" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 200" time="0.019" classname="09ModuleXmlAdminXPathReservationIdRes001"/>
+    <testcase name="1 résultat" time="0.019" classname="09ModuleXmlAdminXPathReservationIdRes001"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / XPath //reservation[statut='CONFIRMEE']" id="db6efc58-4244-4c8c-ba1c-e04d214f118f" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 200" time="0.019" classname="09ModuleXmlAdminXPathReservationStatutConfirmee"/>
+    <testcase name="5 résultats" time="0.019" classname="09ModuleXmlAdminXPathReservationStatutConfirmee"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / XPath //reservation[duree > 2]" id="2ab836f0-c66e-4784-a01a-2469d3dd99d5" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 200" time="0.019" classname="09ModuleXmlAdminXPathReservationDuree2"/>
+    <testcase name="6 résultats" time="0.019" classname="09ModuleXmlAdminXPathReservationDuree2"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / Export JAXB de la base en XML" id="6b4b0769-6f09-4fd3-a04f-b7bb00e79d08" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.078">
+    <testcase name="HTTP 200" time="0.078" classname="09ModuleXmlAdminExportJaxbDeLaBaseEnXml"/>
+    <testcase name="XML produit" time="0.078" classname="09ModuleXmlAdminExportJaxbDeLaBaseEnXml"/>
+  </testsuite>
+  <testsuite name="09 - Module XML (ADMIN) / Module XML - conducteur (403)" id="1f91a14f-725b-42a0-8cdb-f866db271cf8" timestamp="2026-12-04T09:22:41.136Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 403" time="0.004" classname="09ModuleXmlAdminModuleXmlConducteur403"/>
+    <testcase name="Erreur JSON uniforme (status, code, message)" time="0.004" classname="09ModuleXmlAdminModuleXmlConducteur403"/>
+  </testsuite>
+</testsuites>

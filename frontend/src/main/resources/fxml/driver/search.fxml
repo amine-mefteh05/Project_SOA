@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.parksmart.ui.controller.driver.SearchController" spacing="18">
+    <VBox styleClass="card" spacing="14">
+        <GridPane hgap="14" vgap="12">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+            </columnConstraints>
+            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Ville" styleClass="field-label"/>
+                <ComboBox fx:id="cityBox" maxWidth="Infinity" promptText="Toutes"/>
+            </VBox>
+            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Zone / quartier" styleClass="field-label"/>
+                <ComboBox fx:id="zoneBox" maxWidth="Infinity" promptText="Toutes"/>
+            </VBox>
+            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <Label text="Date d'arrivée" styleClass="field-label"/>
+                <DatePicker fx:id="datePicker" maxWidth="Infinity"/>
+            </VBox>
+            <HBox spacing="10" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Heure" styleClass="field-label"/>
+                    <ComboBox fx:id="timeBox" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Durée (h)" styleClass="field-label"/>
+                    <Spinner fx:id="durationSpinner" maxWidth="Infinity" editable="true"/>
+                </VBox>
+            </HBox>
+            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label text="Type de place" styleClass="field-label"/>
+                <ComboBox fx:id="typeBox" maxWidth="Infinity" promptText="Tous"/>
+            </VBox>
+            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label text="Budget maximum (TND)" styleClass="field-label"/>
+                <TextField fx:id="budgetField" promptText="ex. 10"/>
+            </VBox>
+            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <Label text="Recherche libre" styleClass="field-label"/>
+                <TextField fx:id="textField" promptText="nom, adresse..."/>
+            </VBox>
+            <HBox spacing="10" alignment="BOTTOM_RIGHT" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                <Button fx:id="resetButton" text="Réinitialiser" styleClass="btn-ghost"/>
+                <Button fx:id="searchButton" text="Rechercher" styleClass="btn-primary" defaultButton="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            </HBox>
+        </GridPane>
+    </VBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="resultTitle" styleClass="h2"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="resultHint" styleClass="muted"/>
+    </HBox>
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+        <FlowPane fx:id="results" hgap="16" vgap="16" style="-fx-padding: 4 2 16 2;"/>
+    </ScrollPane>
+</VBox>

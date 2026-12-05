@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by XML-WS Runtime (https://github.com/eclipse-ee4j/metro-jax-ws). Runtime's version is XML-WS Runtime 4.0.2 git-revision#0264419. --><xs:schema xmlns:tns="http://soap.parksmart.com/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://soap.parksmart.com/">
+
+<xs:element name="ReservationFault" nillable="true" type="tns:reservationFaultInfo"/>
+
+<xs:element name="calculatePrice" type="tns:calculatePrice"/>
+
+<xs:element name="calculatePriceResponse" type="tns:calculatePriceResponse"/>
+
+<xs:element name="generateTicket" type="tns:generateTicket"/>
+
+<xs:element name="generateTicketResponse" type="tns:generateTicketResponse"/>
+
+<xs:element name="validateReservation" type="tns:validateReservation"/>
+
+<xs:element name="validateReservationResponse" type="tns:validateReservationResponse"/>
+
+<xs:complexType name="validateReservation">
+<xs:sequence>
+<xs:element name="reservationRequest" type="tns:reservationRequest" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="reservationRequest">
+<xs:sequence>
+<xs:element name="userId" type="xs:long" minOccurs="0"/>
+<xs:element name="spotId" type="xs:long"/>
+<xs:element name="startTime" type="xs:dateTime"/>
+<xs:element name="durationHours" type="xs:int"/>
+<xs:element name="vehiclePlate" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="validateReservationResponse">
+<xs:sequence>
+<xs:element name="validationResult" type="tns:validationResult" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="validationResult">
+<xs:sequence>
+<xs:element name="valid" type="xs:boolean"/>
+<xs:element name="error" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="parkingName" type="xs:string" minOccurs="0"/>
+<xs:element name="spotCode" type="xs:string" minOccurs="0"/>
+<xs:element name="endTime" type="xs:dateTime" minOccurs="0"/>
+<xs:element name="estimatedPrice" type="xs:decimal" minOccurs="0"/>
+<xs:element name="checkedAt" type="xs:dateTime" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="reservationFaultInfo">
+<xs:sequence>
+<xs:element name="code" type="xs:string" minOccurs="0"/>
+<xs:element name="message" type="xs:string" minOccurs="0"/>
+<xs:element name="detail" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="calculatePrice">
+<xs:sequence>
+<xs:element name="parkingId" type="xs:long"/>
+<xs:element name="durationHours" type="xs:int"/>
+<xs:element name="spotType" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="calculatePriceResponse">
+<xs:sequence>
+<xs:element name="priceQuote" type="tns:priceQuote" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="priceQuote">
+<xs:sequence>
+<xs:element name="parkingId" type="xs:long"/>
+<xs:element name="parkingName" type="xs:string" minOccurs="0"/>
+<xs:element name="spotType" type="xs:string" minOccurs="0"/>
+<xs:element name="durationHours" type="xs:int"/>
+<xs:element name="hourlyRate" type="xs:decimal" minOccurs="0"/>
+<xs:element name="dailyRate" type="xs:decimal" minOccurs="0"/>
+<xs:element name="multiplier" type="xs:decimal" minOccurs="0"/>
+<xs:element name="fullDays" type="xs:int"/>
+<xs:element name="remainingHours" type="xs:int"/>
+<xs:element name="basePrice" type="xs:decimal" minOccurs="0"/>
+<xs:element name="totalPrice" type="xs:decimal" minOccurs="0"/>
+<xs:element name="currency" type="xs:string" minOccurs="0"/>
+<xs:element name="explanation" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="generateTicket">
+<xs:sequence>
+<xs:element name="reservationId" type="xs:long"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="generateTicketResponse">
+<xs:sequence>
+<xs:element name="ticket" type="tns:ticketInfo" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="ticketInfo">
+<xs:sequence>
+<xs:element name="ticketNumber" type="xs:string" minOccurs="0"/>
+<xs:element name="reservationId" type="xs:long"/>
+<xs:element name="reservationReference" type="xs:string" minOccurs="0"/>
+<xs:element name="parkingName" type="xs:string" minOccurs="0"/>
+<xs:element name="parkingAddress" type="xs:string" minOccurs="0"/>
+<xs:element name="spotCode" type="xs:string" minOccurs="0"/>
+<xs:element name="startTime" type="xs:dateTime" minOccurs="0"/>
+<xs:element name="endTime" type="xs:dateTime" minOccurs="0"/>
+<xs:element name="vehiclePlate" type="xs:string" minOccurs="0"/>
+<xs:element name="price" type="xs:decimal" minOccurs="0"/>
+<xs:element name="currency" type="xs:string" minOccurs="0"/>
+<xs:element name="reservationStatus" type="xs:string" minOccurs="0"/>
+<xs:element name="issuedAt" type="xs:dateTime" minOccurs="0"/>
+<xs:element name="validUntil" type="xs:dateTime" minOccurs="0"/>
+<xs:element name="valid" type="xs:boolean"/>
+<xs:element name="qrContent" type="xs:string" minOccurs="0"/>
+<xs:element name="qrCodePng" type="xs:base64Binary" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>

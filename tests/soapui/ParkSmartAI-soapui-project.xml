@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="9b3d56c8-921d-4e43-9dde-cb686af22bc7" activeEnvironment="Default" name="ParkSmart AI - SOAP" resourceRoot="" soapui-version="5.7.0" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="7d9e1fa9-a89c-46c2-9bbd-30145d46ab77" wsaVersion="NONE" name="ParkingServicePortBinding" type="wsdl" bindingName="{http://soap.parksmart.com/}ParkingServicePortBinding" soapVersion="1_1" anonymous="optional" definition="http://localhost:8081/ws/parking?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:endpoints><con:endpoint>http://localhost:8081/ws/parking</con:endpoint></con:endpoints><con:operation id="95cbff64-e2de-4938-93de-32832868a73b" isOneWay="false" action="" name="calculatePrice" bindingOperationName="calculatePrice" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="eeff25c6-322f-4f49-b369-3573464e840e" name="calculatePrice-3h-electrique"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>1</parkingId>
+         <durationHours>3</durationHours>
+         <spotType>ELECTRIQUE</spotType>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="064f950d-9a5c-4188-8324-5da96ef508d9" name="calculatePrice-26h-plafond"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>1</parkingId>
+         <durationHours>26</durationHours>
+         <spotType>STANDARD</spotType>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="b0b12f58-ca14-4f12-a7dc-a5fedd8cc39a" name="calculatePrice-fault-duree"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>1</parkingId>
+         <durationHours>100</durationHours>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="ec7b98e6-96d2-4e33-bee8-062dc02716cb" name="calculatePrice-fault-parking"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>9999</parkingId>
+         <durationHours>2</durationHours>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call></con:operation><con:operation id="f8884593-8008-4455-881d-9f6b55bac2ab" isOneWay="false" action="" name="validateReservation" bindingOperationName="validateReservation" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="c05920c5-7a73-4963-a189-317754ab7fbe" name="validateReservation-valide"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation>
+         <reservationRequest>
+            <userId>2</userId>
+            <spotId>5</spotId>
+            <startTime>${=new Date().plus(2).format("yyyy-MM-dd")}T10:00:00</startTime>
+            <durationHours>2</durationHours>
+            <vehiclePlate>215 TU 4521</vehiclePlate>
+         </reservationRequest>
+      </soap:validateReservation>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="2202586e-05ee-4d84-8cf9-0d62a4f31258" name="validateReservation-invalide"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation>
+         <reservationRequest>
+            <spotId>424242</spotId>
+            <startTime>2020-01-01T10:00:00</startTime>
+            <durationHours>0</durationHours>
+            <vehiclePlate>@@</vehiclePlate>
+         </reservationRequest>
+      </soap:validateReservation>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="9ef7da1d-9585-494b-b145-191a81cdf6e1" name="validateReservation-fault-requete-vide"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call></con:operation><con:operation id="f0ca2a1b-456c-425f-b1bd-31278585504e" isOneWay="false" action="" name="generateTicket" bindingOperationName="generateTicket" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="2f490e6d-1ac7-4830-b2ad-71f0e5cf813f" name="generateTicket-confirmee"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:generateTicket>
+         <reservationId>5</reservationId>
+      </soap:generateTicket>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="d8a45091-244c-47a5-be6b-859b8b6eadf2" name="generateTicket-fault-introuvable"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:generateTicket>
+         <reservationId>999999</reservationId>
+      </soap:generateTicket>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call><con:call id="c89542a6-31a1-4752-9520-07ced98b62b6" name="generateTicket-fault-annulee"><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:generateTicket>
+         <reservationId>82</reservationId>
+      </soap:generateTicket>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:wsaConfig mustUnderstand="NONE" version="200508"/></con:call></con:operation></con:interface><con:testSuite id="7e7e23be-862a-4637-ba27-5b0cd3e53b24" name="ParkSmart SOAP TestSuite"><con:settings/><con:runType>SEQUENTIAL</con:runType><con:testCase id="8215dd61-2bd6-4a7b-8159-a9471d96009c" failOnError="false" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="1 - Consultation du WSDL et calculatePrice" searchProperties="true"><con:settings/><con:testStep type="request" name="calculatePrice 3 h place électrique" id="609931b6-5018-480c-a875-a8075cabd280"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>calculatePrice</con:operation><con:request name="calculatePrice 3 h place électrique" id="ab93f031-46e0-4622-91b4-7f39c208343b" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>1</parkingId>
+         <durationHours>3</durationHours>
+         <spotType>ELECTRIQUE</spotType>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="SOAP Response" id="e8d1c2ab-978d-436c-a7ef-6c93f39fa636" name="SOAP Response"/><con:assertion type="SOAP Fault Assertion" id="49bbe414-0dd1-4598-9565-fea6b6bced9d" name="Not SOAP Fault"/><con:assertion type="Schema Compliance" id="d548bb3b-7a69-4ed3-a287-a8d15c5ba9e4" name="Conformité au WSDL/XSD"><con:configuration><definition/></con:configuration></con:assertion><con:assertion type="Simple Contains" id="065ef990-2173-4331-b6a4-0ca6e380df68" name="Contient &lt;totalPrice&gt;9.38&lt;/totalPrice&gt;"><con:configuration><token>&lt;totalPrice&gt;9.38&lt;/totalPrice&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:assertion type="Simple Contains" id="868e95b1-c4a2-45ea-a25b-e6d16207c24a" name="Contient &lt;multiplier&gt;1.25&lt;/multiplier&gt;"><con:configuration><token>&lt;multiplier&gt;1.25&lt;/multiplier&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:testStep type="request" name="calculatePrice 26 h (plafond journalier)" id="d15276e6-57a5-4b0e-8977-7b7ceae700f1"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>calculatePrice</con:operation><con:request name="calculatePrice 26 h (plafond journalier)" id="30853358-dfd1-498f-a053-4552d2831e79" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>1</parkingId>
+         <durationHours>26</durationHours>
+         <spotType>STANDARD</spotType>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="SOAP Response" id="e8d1c2ab-978d-436c-a7ef-6c93f39fa636" name="SOAP Response"/><con:assertion type="SOAP Fault Assertion" id="49bbe414-0dd1-4598-9565-fea6b6bced9d" name="Not SOAP Fault"/><con:assertion type="Simple Contains" id="cf6c3130-ae14-4923-ada6-7270bafd7cc9" name="Contient &lt;fullDays&gt;1&lt;/fullDays&gt;"><con:configuration><token>&lt;fullDays&gt;1&lt;/fullDays&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:assertion type="Simple Contains" id="12156fff-275f-4fc8-bd3c-7727d145aacf" name="Contient &lt;totalPrice&gt;23.00&lt;/totalPrice&gt;"><con:configuration><token>&lt;totalPrice&gt;23.00&lt;/totalPrice&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:properties/></con:testCase><con:testCase id="72ea2154-a804-4912-8e61-3b0693bce539" failOnError="false" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="2 - validateReservation" searchProperties="true"><con:settings/><con:testStep type="request" name="Demande valide" id="a6856516-2708-4780-8e49-ac4999d37cb5"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>validateReservation</con:operation><con:request name="Demande valide" id="06286cab-5eee-41d1-8030-2b6edfe92df1" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation>
+         <reservationRequest>
+            <userId>2</userId>
+            <spotId>5</spotId>
+            <startTime>${=new Date().plus(2).format("yyyy-MM-dd")}T10:00:00</startTime>
+            <durationHours>2</durationHours>
+            <vehiclePlate>215 TU 4521</vehiclePlate>
+         </reservationRequest>
+      </soap:validateReservation>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="SOAP Response" id="e8d1c2ab-978d-436c-a7ef-6c93f39fa636" name="SOAP Response"/><con:assertion type="SOAP Fault Assertion" id="49bbe414-0dd1-4598-9565-fea6b6bced9d" name="Not SOAP Fault"/><con:assertion type="Simple Contains" id="b96557db-77ae-4fb6-9e89-c843a37f28d9" name="Contient &lt;valid&gt;true&lt;/valid&gt;"><con:configuration><token>&lt;valid&gt;true&lt;/valid&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:assertion type="Simple Contains" id="05bc1620-1a2a-46c6-bc99-cc5be4bc044e" name="Contient &lt;estimatedPrice&gt;6.25&lt;/estimatedPrice&gt;"><con:configuration><token>&lt;estimatedPrice&gt;6.25&lt;/estimatedPrice&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:testStep type="request" name="Demande invalide (valid=false + erreurs)" id="137e4499-def0-4b2f-8172-af7753b47bc7"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>validateReservation</con:operation><con:request name="Demande invalide (valid=false + erreurs)" id="fb2a2f49-456f-4031-ae3b-e50ee9a7a7ae" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation>
+         <reservationRequest>
+            <spotId>424242</spotId>
+            <startTime>2020-01-01T10:00:00</startTime>
+            <durationHours>0</durationHours>
+            <vehiclePlate>@@</vehiclePlate>
+         </reservationRequest>
+      </soap:validateReservation>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="SOAP Response" id="e8d1c2ab-978d-436c-a7ef-6c93f39fa636" name="SOAP Response"/><con:assertion type="SOAP Fault Assertion" id="49bbe414-0dd1-4598-9565-fea6b6bced9d" name="Not SOAP Fault"/><con:assertion type="Simple Contains" id="7f62f310-298b-45f2-a5b5-b71e11eea618" name="Contient &lt;valid&gt;false&lt;/valid&gt;"><con:configuration><token>&lt;valid&gt;false&lt;/valid&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:assertion type="Simple Contains" id="138dabe5-e85c-40b4-a0bc-a4d44c24514a" name="Contient Place introuvable"><con:configuration><token>Place introuvable</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:properties/></con:testCase><con:testCase id="f7375d53-45ab-45cc-9a04-80d7e0a83097" failOnError="false" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="3 - generateTicket" searchProperties="true"><con:settings/><con:testStep type="request" name="Ticket d'une réservation confirmée" id="96a94f34-7c84-46e5-9549-10ae90684de3"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>generateTicket</con:operation><con:request name="Ticket d'une réservation confirmée" id="357aad8e-05b4-48c2-bb86-a85029c16c61" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:generateTicket>
+         <reservationId>5</reservationId>
+      </soap:generateTicket>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="SOAP Response" id="e8d1c2ab-978d-436c-a7ef-6c93f39fa636" name="SOAP Response"/><con:assertion type="SOAP Fault Assertion" id="49bbe414-0dd1-4598-9565-fea6b6bced9d" name="Not SOAP Fault"/><con:assertion type="Simple Contains" id="4716706e-de55-46ab-82a3-9b172b3d1ffa" name="Contient &lt;ticketNumber&gt;TCK-"><con:configuration><token>&lt;ticketNumber&gt;TCK-</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:assertion type="Simple Contains" id="cecd0ecc-772d-4a3e-a5b1-ae002eef1303" name="Contient &lt;qrContent&gt;PARKSMART|"><con:configuration><token>&lt;qrContent&gt;PARKSMART|</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:assertion type="Simple Contains" id="cec43f6c-4e6d-4f45-b6eb-7f1fe5750fb6" name="Contient &lt;qrCodePng&gt;"><con:configuration><token>&lt;qrCodePng&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:properties/></con:testCase><con:testCase id="f9880b80-6bce-44ac-863e-217f653ae4cc" failOnError="false" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="4 - SOAP Faults personnalisés (@WebFault)" searchProperties="true"><con:settings/><con:testStep type="request" name="generateTicket - réservation introuvable" id="139f83f8-07b1-4706-85d3-7e34751323de"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>generateTicket</con:operation><con:request name="generateTicket - réservation introuvable" id="1a4f48be-6ce4-4f01-8f7f-c85cafcc5cad" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:generateTicket>
+         <reservationId>999999</reservationId>
+      </soap:generateTicket>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="Not SOAP Fault Assertion" id="22701faf-0838-4afa-a1f4-2ce2f9bdb1ed" name="SOAP Fault"/><con:assertion type="Simple Contains" id="44b4c72f-8acd-4428-82f6-10b0d8bd1519" name="Contient &lt;code&gt;RESERVATION_NOT_FOUND&lt;/code&gt;"><con:configuration><token>&lt;code&gt;RESERVATION_NOT_FOUND&lt;/code&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:testStep type="request" name="generateTicket - réservation annulée" id="f4180451-1e45-4a21-aa86-67f4abfa582b"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>generateTicket</con:operation><con:request name="generateTicket - réservation annulée" id="b521d3cf-43fc-4bfd-99af-349941bc6821" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:generateTicket>
+         <reservationId>82</reservationId>
+      </soap:generateTicket>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="Not SOAP Fault Assertion" id="22701faf-0838-4afa-a1f4-2ce2f9bdb1ed" name="SOAP Fault"/><con:assertion type="Simple Contains" id="55b73cbe-ee30-4891-a677-b6a53bbf98ff" name="Contient &lt;code&gt;RESERVATION_NOT_CONFIRMED&lt;/code&gt;"><con:configuration><token>&lt;code&gt;RESERVATION_NOT_CONFIRMED&lt;/code&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:testStep type="request" name="calculatePrice - durée hors bornes" id="18d75ee6-9fdc-4f05-9992-58377a940e03"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>calculatePrice</con:operation><con:request name="calculatePrice - durée hors bornes" id="bef2f3b8-6ed8-4908-a11a-71cb1827700a" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>1</parkingId>
+         <durationHours>100</durationHours>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="Not SOAP Fault Assertion" id="22701faf-0838-4afa-a1f4-2ce2f9bdb1ed" name="SOAP Fault"/><con:assertion type="Simple Contains" id="816b41f5-7f4e-446c-942f-669069cd4852" name="Contient &lt;code&gt;VALIDATION_ERROR&lt;/code&gt;"><con:configuration><token>&lt;code&gt;VALIDATION_ERROR&lt;/code&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:testStep type="request" name="calculatePrice - parking inexistant" id="904a0da8-b2b4-4204-b384-7d41a61735fa"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>calculatePrice</con:operation><con:request name="calculatePrice - parking inexistant" id="00aea1df-f704-43a5-989c-49c480b0f9a2" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:calculatePrice>
+         <parkingId>9999</parkingId>
+         <durationHours>2</durationHours>
+      </soap:calculatePrice>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="Not SOAP Fault Assertion" id="22701faf-0838-4afa-a1f4-2ce2f9bdb1ed" name="SOAP Fault"/><con:assertion type="Simple Contains" id="10b85287-e452-4cec-a440-f3fa979806cd" name="Contient &lt;code&gt;PARKING_NOT_FOUND&lt;/code&gt;"><con:configuration><token>&lt;code&gt;PARKING_NOT_FOUND&lt;/code&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:testStep type="request" name="validateReservation - requête vide" id="95edeb12-ff8b-44dc-bd13-fb9317f236d1"><con:settings/><con:config xsi:type="con:RequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:interface>ParkingServicePortBinding</con:interface><con:operation>validateReservation</con:operation><con:request name="validateReservation - requête vide" id="79235639-633b-4ea4-8f02-89226daeb99d" outgoingWss="" incomingWss=""><con:settings/><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8081/ws/parking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.parksmart.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <soap:validateReservation/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:assertion type="Not SOAP Fault Assertion" id="22701faf-0838-4afa-a1f4-2ce2f9bdb1ed" name="SOAP Fault"/><con:assertion type="Simple Contains" id="57842b0b-2944-4574-b658-198c6cf79c9e" name="Contient &lt;code&gt;INVALID_REQUEST&lt;/code&gt;"><con:configuration><token>&lt;code&gt;INVALID_REQUEST&lt;/code&gt;</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508"/><con:wsrmConfig version="1.2"/></con:request></con:config></con:testStep><con:properties/></con:testCase><con:properties/></con:testSuite><con:properties/><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/></con:soapui-project>

@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Rapport ParkSmart AI</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #0F172A; font-size: 10.5pt; line-height: 1.5; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+.cover .inst { text-align: center; font-size: 11pt; color: #334155; }
+.cover .band { background: linear-gradient(120deg, #1E3A8A, #2563EB 55%, #06B6D4); color: white; border-radius: 16px; padding: 34px 36px; }
+.cover .band h1 { font-size: 32pt; margin: 0 0 6px; }
+.cover .band p { margin: 0; font-size: 13pt; opacity: .92; }
+.cover table { width: 100%; }
+.cover .meta td { border: none; padding: 4px 0; font-size: 11pt; }
+h2 { color: #1D4ED8; font-size: 17pt; border-bottom: 2px solid #DBEAFE; padding-bottom: 4px; margin-top: 0; }
+h3 { color: #0F172A; font-size: 12.5pt; margin: 18px 0 6px; }
+.chapter { page-break-before: always; }
+.toc { page-break-after: always; }
+.toc ol { list-style: none; padding: 0; columns: 1; }
+.toc li { padding: 6px 0; border-bottom: 1px dotted #CBD5E1; font-size: 12pt; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 9.5pt; page-break-inside: auto; }
+th { background: #EFF6FF; color: #1E3A8A; text-align: left; }
+th, td { border: 1px solid #E2E8F0; padding: 6px 8px; vertical-align: top; }
+tr { page-break-inside: avoid; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #F1F5F9; padding: 1px 4px; border-radius: 4px; }
+figure { margin: 12px 0; page-break-inside: avoid; }
+figcaption { font-size: 9pt; color: #64748B; text-align: center; margin-top: 4px; }
+figure.code figcaption { text-align: left; font-weight: bold; color: #334155; margin: 0 0 4px; }
+figure.code pre, pre.console { background: #0F172A; color: #E2E8F0; border-radius: 8px; padding: 10px 12px; font-size: 8.2pt; white-space: pre-wrap; margin: 0; }
+figure.code pre code { background: none; color: inherit; padding: 0; }
+pre.console { margin: 8px 0; }
+figure.shot img { display: block; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 8px; }
+figure.diagram { text-align: center; }
+figure.diagram svg { max-width: 100% !important; height: auto; }
+.abstract { background: #F8FAFC; border-left: 4px solid #2563EB; padding: 10px 14px; border-radius: 6px; }
+</style></head><body>
+<section class="cover">
+  <div class="inst"><b>Université de Sfax — Faculté des Sciences de Sfax</b><br>Département Informatique et Communications<br>Licence LSI3 — Année universitaire 2026–2027</div>
+  <div class="band"><p>Mini-projet — Architecture SOA et services web</p><h1>ParkSmart AI</h1><p>Smart Parking Management System</p></div>
+  <div class="abstract"><b>Résumé.</b> Application de gestion de parkings intelligents fondée sur une architecture orientée services :
+  service SOAP (Jakarta XML Web Services, JAXB), API REST (Jersey) persistée dans MySQL via JPA, module XML (XSD, XPath),
+  client JavaFX et assistant intelligent Gemini limité aux données réelles.</div>
+  <table class="meta"><tr><td><b>Réalisé par</b></td><td>Amri Mohamed Amine<br>Amine Mefteh<br>Chedi Dammak</td>
+  <td><b>Encadré par</b></td><td>..............................</td></tr></table>
+  <div class="inst">Décembre 2026</div>
+</section>
+<section class="toc"><h2>Sommaire</h2><ol><li><span>1. Introduction</span></li><li><span>2. Problématique</span></li><li><span>3. Objectifs</span></li><li><span>4. Étude de l'architecture</span></li><li><span>5. Conception</span></li><li><span>6. Technologies</span></li><li><span>7. Réalisation XML</span></li><li><span>8. Réalisation SOAP</span></li><li><span>9. Réalisation REST</span></li><li><span>10. Base de données</span></li><li><span>11. Interface graphique</span></li><li><span>12. Intégration de Gemini</span></li><li><span>13. Tests</span></li><li><span>14. Difficultés rencontrées</span></li><li><span>15. Conclusion et perspectives</span></li></ol>
+<p style="margin-top:24px">Annexes dans le dépôt : <code>README.md</code>, <code>documentation/architecture/ARCHITECTURE.md</code>,
+<code>documentation/TESTS.md</code>, <code>documentation/CONFORMITE_BAREME.md</code>, <code>documentation/video/SCENARIO_VIDEO.md</code>.</p></section>
+<section class="chapter"><h2>1. Introduction</h2>
+<p>Le stationnement en centre-ville est une source quotidienne de perte de temps : le conducteur ignore où
+se trouvent les places libres, combien coûtera son stationnement et s'il trouvera encore une place à son
+arrivée. Les gestionnaires de parkings, de leur côté, manquent d'outils pour suivre l'occupation et les revenus.</p>
+<p>Ce rapport présente <b>ParkSmart AI</b>, une application de gestion de parkings intelligents réalisée dans le
+cadre du module <i>Architecture SOA et services web</i> (LSI3, Faculté des Sciences de Sfax). Au-delà de
+l'application elle-même, le projet a pour but de mettre en œuvre une <b>architecture orientée services</b> :
+documents XML validés par un schéma XSD et interrogés par XPath, service web <b>SOAP</b> (Jakarta XML Web
+Services, JAXB), service web <b>REST</b> (Jakarta REST, Jersey) connecté à une base <b>MySQL</b> via <b>JPA</b>,
+et un client lourd <b>JavaFX</b> qui consomme ces services.</p>
+<p>Le rapport suit la démarche du projet : problématique et objectifs, étude de l'architecture, conception,
+technologies, réalisation de chaque module, tests, difficultés rencontrées, puis conclusion.</p>
+</section><section class="chapter"><h2>2. Problématique</h2>
+<p>Comment permettre à un conducteur de <b>trouver et réserver</b> une place de parking disponible, au
+<b>bon prix</b>, en quelques secondes, tout en garantissant au gestionnaire qu'une même place ne sera jamais
+vendue deux fois, et en exposant ces fonctionnalités sous forme de <b>services réutilisables</b> par
+n'importe quel client ?</p>
+<p>Cette question soulève plusieurs difficultés techniques :</p>
+<ul>
+<li><b>Cohérence des données</b> : deux conducteurs peuvent réserver la même place au même instant ; le contrôle
+doit être fait côté serveur, de façon transactionnelle.</li>
+<li><b>Interopérabilité</b> : certaines opérations (validation, calcul du prix, ticket) demandent un contrat
+formel et des erreurs typées (SOAP), d'autres une API légère pour le CRUD (REST).</li>
+<li><b>Échange de données</b> : les réservations doivent pouvoir être échangées dans un format XML contrôlé par un schéma.</li>
+<li><b>Ergonomie</b> : l'utilisateur doit pouvoir s'exprimer naturellement (« un parking au centre-ville pour
+trois heures, pas cher ») sans que l'assistant n'invente de disponibilités ou de prix.</li>
+</ul>
+</section><section class="chapter"><h2>3. Objectifs</h2><table><thead><tr><th>Objectif</th><th>Critère de réussite</th></tr></thead><tbody><tr><td>Rechercher et réserver une place</td><td>Recherche multicritère, disponibilités calculées sur la période, réservation confirmée avec ticket QR Code</td></tr><tr><td>Garantir l'absence de double réservation</td><td>Contrôle transactionnel côté serveur, testé en concurrence (8 requêtes simultanées → 1 succès)</td></tr><tr><td>Mettre en œuvre XML / XSD / XPath</td><td>Validation JAXP réelle, document invalide détecté, requêtes XPath exécutées</td></tr><tr><td>Exposer un service SOAP complet</td><td>Contrat, publication, WSDL, client généré, JAXB, SOAP Fault personnalisé</td></tr><tr><td>Exposer une API REST connectée à MySQL</td><td>CRUD complet, codes HTTP adaptés, erreurs centralisées, persistance JPA</td></tr><tr><td>Remplacer la console par une interface moderne</td><td>Application JavaFX consommant REST et SOAP, sans accès direct à la base</td></tr><tr><td>Ajouter une valeur ajoutée</td><td>Assistant Gemini limité aux données réelles, avec mode secours</td></tr></tbody></table></section><section class="chapter"><h2>4. Étude de l'architecture</h2>
+<h3>Choix d'une architecture SOA en couches</h3>
+<p>L'application est découpée en <b>services</b> exposés par un serveur Java unique et consommés par un client
+JavaFX. Le client ne dépend que des <b>contrats</b> (WSDL pour SOAP, ressources documentées pour REST) : il
+ne possède aucun identifiant de base de données. Les deux services s'appuient sur <b>la même couche métier</b>,
+ce qui évite de dupliquer les règles de gestion. Cette organisation reste simple à exécuter localement (deux
+processus : le serveur et le client) tout en illustrant les principes de la SOA : contrat, couplage faible,
+réutilisation et composition de services.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TB
+    subgraph CLIENT[&quot;Poste client : application JavaFX (module frontend)&quot;]
+        UI[&quot;Écrans FXML + contrôleurs&lt;br/&gt;(controller/*)&quot;]
+        SVC[&quot;Clients de services&lt;br/&gt;ParkingApi, ReservationApi, AdminApi,&lt;br/&gt;AssistantApi (REST/JSON)&quot;]
+        SOAPC[&quot;SoapReservationClient&lt;br/&gt;proxy généré par wsimport (WSDL)&quot;]
+        UI --&gt; SVC
+        UI --&gt; SOAPC
+    end
+
+    subgraph SERVER[&quot;Serveur : backend Java 17 (module backend, un seul processus)&quot;]
+        REST[&quot;Couche REST : Jersey 3 sur Grizzly&lt;br/&gt;http://localhost:8080/api&lt;br/&gt;ressources rest/*, filtre de sécurité, mappers d&#x27;erreurs&quot;]
+        SOAP[&quot;Couche SOAP : JAX-WS (Metro)&lt;br/&gt;http://localhost:8081/ws/parking?wsdl&lt;br/&gt;ParkingSoapService / ParkingSoapServiceImpl&quot;]
+        BUS[&quot;Couche métier : service/*&lt;br/&gt;ReservationService, PricingService, TicketService,&lt;br/&gt;ParkingService, StatisticsService, AuthService…&quot;]
+        AI[&quot;Module IA : ai/*&lt;br/&gt;AssistantService, GeminiClient, règles de secours&quot;]
+        XML[&quot;Module XML : xml/*&lt;br/&gt;JAXP (XSD, XPath) + JAXB&quot;]
+        DAO[&quot;Accès aux données : repository/*&lt;br/&gt;JPA / Hibernate 6 + TransactionManager&quot;]
+        REST --&gt; BUS
+        SOAP --&gt; BUS
+        REST --&gt; AI
+        REST --&gt; XML
+        AI --&gt; BUS
+        BUS --&gt; DAO
+        XML --&gt; DAO
+    end
+
+    DB[(&quot;MySQL 8 / MariaDB&lt;br/&gt;base parksmart&lt;br/&gt;users, parking, parking_spot,&lt;br/&gt;reservation, ticket&quot;)]
+    GEM[&quot;API Google Gemini&lt;br/&gt;(facultative)&quot;]
+    FILES[&quot;xml/reservations.xml&lt;br/&gt;xml/reservation.xsd&quot;]
+
+    SVC -- &quot;HTTP + JSON&lt;br/&gt;Bearer token&quot; --&gt; REST
+    SOAPC -- &quot;HTTP + SOAP 1.1 (XML)&quot; --&gt; SOAP
+    DAO -- &quot;JDBC (HikariCP)&quot; --&gt; DB
+    AI -. &quot;HTTPS (clé GEMINI_API_KEY)&quot; .-&gt; GEM
+    XML --&gt; FILES
+</pre><figcaption>Figure 1 — Architecture générale de ParkSmart AI</figcaption></figure>
+<table><thead><tr><th>Couche</th><th>Paquet</th><th>Responsabilité</th></tr></thead><tbody><tr><td>Présentation</td><td><code>frontend/ui/controller</code>, FXML, CSS</td><td>Affichage et saisie ; aucune règle métier</td></tr><tr><td>Communication (client)</td><td><code>ui/service</code></td><td><code>ApiClient</code> (HTTP/JSON) et <code>SoapReservationClient</code> (proxy wsimport)</td></tr><tr><td>Services web</td><td><code>rest</code>, <code>soap</code></td><td>Exposition REST (JSON) et SOAP (XML), traduction des erreurs</td></tr><tr><td>Métier</td><td><code>service</code></td><td>Validation, tarification, conflits, annulation, tickets, statistiques</td></tr><tr><td>Accès aux données</td><td><code>repository</code></td><td>JPA/Hibernate, requêtes JPQL, transactions</td></tr><tr><td>Transverses</td><td><code>xml</code>, <code>ai</code>, <code>security</code></td><td>XML/XSD/XPath, assistant IA, authentification</td></tr></tbody></table>
+<h3>Pourquoi SOAP et REST ?</h3>
+<p><b>SOAP</b> fournit un contrat formel (WSDL + XSD), des types stricts et des erreurs typées (SOAP Fault) :
+il est réservé aux opérations « sensibles » — valider une réservation, calculer un prix, délivrer un ticket.
+<b>REST</b> est plus léger (JSON, verbes HTTP) : il sert au CRUD, à la recherche et à la navigation. Les deux
+réutilisent les mêmes services métier, ce qui illustre la réutilisation des services, principe central de la SOA.</p>
+<h3>Correspondance entre services web et applications réparties</h3>
+<p>Un service web est une application répartie : client et serveur, potentiellement sur des machines
+différentes, communiquent par messages. Les concepts vus avec RMI et CORBA se retrouvent dans le projet :</p>
+<table><thead><tr><th>Concept réparti</th><th>RMI / CORBA</th><th>ParkSmart AI</th></tr></thead><tbody><tr><td>Contrat d'interface</td><td>Interface Remote / IDL</td><td>WSDL généré depuis <code>ParkingSoapService</code></td></tr><tr><td>Proxy client</td><td>Stub</td><td>Proxy wsimport <code>ParkingService.getParkingServicePort()</code></td></tr><tr><td>Squelette serveur</td><td>Skeleton / POA</td><td>Runtimes JAX-WS (Metro) et Jersey</td></tr><tr><td>Sérialisation</td><td>Sérialisation Java / CDR</td><td>JAXB (XML) et Jackson (JSON)</td></tr><tr><td>Localisation</td><td>rmiregistry, JNDI, nommage</td><td>URL du WSDL et URL de base de l'API</td></tr><tr><td>Exception distante</td><td>RemoteException</td><td>SOAP Fault <code>ReservationFault</code>, codes HTTP</td></tr><tr><td>Concurrence</td><td>Un thread par appel</td><td>Pools de threads + transaction et verrou <code>FOR UPDATE</code></td></tr></tbody></table>
+</section><section class="chapter"><h2>5. Conception</h2>
+<h3>Cas d'utilisation</h3>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    D((&quot;👤 Conducteur&lt;br/&gt;DRIVER&quot;))
+    A((&quot;🛡️ Administrateur&lt;br/&gt;ADMIN&quot;))
+    G([&quot;Gemini&lt;br/&gt;(système externe)&quot;])
+
+    subgraph ParkSmart AI
+        UC1([S&#x27;inscrire / se connecter])
+        UC2([Rechercher un parking disponible])
+        UC3([Consulter places et tarifs])
+        UC4([Calculer le prix — SOAP])
+        UC5([Réserver une place])
+        UC6([Obtenir le ticket QR Code — SOAP])
+        UC7([Consulter l&#x27;historique])
+        UC8([Annuler une réservation])
+        UC9([Interroger l&#x27;assistant intelligent])
+        UC10([Gérer les parkings])
+        UC11([Gérer les places])
+        UC12([Gérer les réservations])
+        UC13([Gérer les utilisateurs])
+        UC14([Gérer les tarifs])
+        UC15([Consulter les statistiques])
+        UC16([Valider / interroger le XML])
+    end
+
+    D --- UC1 &amp; UC2 &amp; UC3 &amp; UC4 &amp; UC5 &amp; UC6 &amp; UC7 &amp; UC8 &amp; UC9
+    A --- UC1 &amp; UC10 &amp; UC11 &amp; UC12 &amp; UC13 &amp; UC14 &amp; UC15 &amp; UC16
+    UC5 -.-&gt;|include| UC4
+    UC5 -.-&gt;|include| UC6
+    UC9 -.- G
+</pre><figcaption>Figure 2 — Diagramme de cas d'utilisation</figcaption></figure>
+<h3>Diagramme de composants</h3>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    subgraph frontend
+        MainApp --&gt; Navigator
+        Navigator --&gt; Controllers[&quot;Contrôleurs JavaFX&quot;]
+        Controllers --&gt; ApiClient
+        Controllers --&gt; SoapReservationClient
+        SoapReservationClient --&gt; Proxy[&quot;Proxy wsimport&lt;br/&gt;ParkingService / ParkingSoapService&quot;]
+    end
+    subgraph backend
+        ParkSmartServer --&gt; RestApplication
+        ParkSmartServer --&gt; SoapServer
+        RestApplication --&gt; Resources[&quot;ParkingResource, SpotResource,&lt;br/&gt;ReservationResource, UserResource,&lt;br/&gt;TariffResource, StatsResource,&lt;br/&gt;AssistantResource, XmlResource, AuthResource&quot;]
+        RestApplication --&gt; AuthenticationFilter
+        SoapServer --&gt; ParkingSoapServiceImpl
+        Resources --&gt; Services[&quot;Services métier&quot;]
+        ParkingSoapServiceImpl --&gt; Services
+        Services --&gt; Repositories
+        Repositories --&gt; TransactionManager
+        TransactionManager --&gt; EMF[&quot;EntityManagerFactory (Hibernate)&quot;]
+    end
+    ApiClient -- &quot;REST/JSON :8080&quot; --&gt; RestApplication
+    Proxy -- &quot;SOAP/XML :8081&quot; --&gt; SoapServer
+    EMF --&gt; MySQL[(MySQL)]
+</pre><figcaption>Figure 3 — Diagramme de composants</figcaption></figure>
+<h3>Diagramme de classes</h3>
+<figure class="diagram"><pre class="mermaid">classDiagram
+    direction LR
+    class User {
+        Long id
+        String fullName
+        String email
+        String passwordHash
+        String phone
+        Role role
+        boolean active
+        LocalDateTime createdAt
+    }
+    class Parking {
+        Long id
+        String code
+        String name
+        String address
+        String city
+        String zone
+        BigDecimal hourlyRate
+        BigDecimal dailyRate
+        boolean covered
+        boolean evCharging
+        boolean active
+        addSpot(ParkingSpot)
+    }
+    class ParkingSpot {
+        Long id
+        String code
+        int level
+        SpotType type
+        SpotStatus status
+    }
+    class Reservation {
+        Long id
+        String reference
+        LocalDateTime startTime
+        LocalDateTime endTime
+        int durationHours
+        BigDecimal price
+        ReservationStatus status
+        String vehiclePlate
+        LocalDateTime cancelledAt
+        int version
+        overlaps(start, end) boolean
+    }
+    class Ticket {
+        Long id
+        String ticketNumber
+        String qrToken
+        LocalDateTime issuedAt
+        LocalDateTime validUntil
+        qrContent() String
+    }
+    class Role {
+        &lt;&lt;enumeration&gt;&gt;
+        ADMIN
+        DRIVER
+    }
+    class SpotType {
+        &lt;&lt;enumeration&gt;&gt;
+        STANDARD
+        COMPACT
+        ELECTRIQUE
+        PMR
+    }
+    class SpotStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        EN_SERVICE
+        HORS_SERVICE
+    }
+    class ReservationStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        CONFIRMEE
+        ANNULEE
+        TERMINEE
+    }
+
+    Parking &quot;1&quot; *-- &quot;0..*&quot; ParkingSpot : possède
+    User &quot;1&quot; -- &quot;0..*&quot; Reservation : effectue
+    ParkingSpot &quot;1&quot; -- &quot;0..*&quot; Reservation : concerne
+    Reservation &quot;1&quot; -- &quot;0..1&quot; Ticket : génère
+    User ..&gt; Role
+    ParkingSpot ..&gt; SpotType
+    ParkingSpot ..&gt; SpotStatus
+    Reservation ..&gt; ReservationStatus
+</pre><figcaption>Figure 4 — Modèle du domaine (entités JPA)</figcaption></figure>
+<figure class="diagram"><pre class="mermaid">classDiagram
+    direction TB
+    class ReservationService {
+        create(UserPrincipal, ReservationRequest) ReservationDto
+        validate(userId, spotId, start, duration, plate) ValidationReport
+        update(UserPrincipal, id, ReservationRequest) ReservationDto
+        cancel(UserPrincipal, id) ReservationDto
+        completeExpiredReservations() int
+    }
+    class PricingService {
+        calculate(Parking, SpotType, hours) PriceCalculation
+    }
+    class TicketService {
+        issue(Reservation) Ticket
+        generateForReservation(id) TicketDto
+        verify(code) TicketDto
+    }
+    class ParkingSoapService {
+        &lt;&lt;interface&gt;&gt;
+        validateReservation(request) ValidationResult
+        calculatePrice(parkingId, duration, type) PriceQuote
+        generateTicket(reservationId) TicketInfo
+    }
+    class ParkingSoapServiceImpl
+    class ReservationResource {
+        &lt;&lt;REST /api/reservations&gt;&gt;
+    }
+    ParkingSoapServiceImpl ..|&gt; ParkingSoapService
+    ParkingSoapServiceImpl --&gt; ReservationService
+    ParkingSoapServiceImpl --&gt; TicketService
+    ReservationResource --&gt; ReservationService
+    ReservationService --&gt; PricingService
+    ReservationService --&gt; TicketService
+    ReservationService --&gt; ReservationRepository
+    ReservationService --&gt; ParkingSpotRepository
+</pre><figcaption>Figure 5 — Couche métier et services web (extrait)</figcaption></figure>
+<h3>Diagramme de séquence d'une réservation</h3>
+<p>La réservation enchaîne les deux styles de services : REST pour les données, SOAP pour le prix, la
+validation et le ticket, REST pour la création transactionnelle.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+    autonumber
+    actor C as Conducteur
+    participant UI as JavaFX&lt;br/&gt;ParkingDetailsController
+    participant SC as SoapReservationClient&lt;br/&gt;(proxy wsimport)
+    participant WS as SOAP&lt;br/&gt;ParkingSoapServiceImpl
+    participant AC as ApiClient (REST)
+    participant R as REST&lt;br/&gt;ReservationResource
+    participant RS as ReservationService
+    participant DB as MySQL
+
+    C-&gt;&gt;UI: choisit une place, une date, une durée
+    UI-&gt;&gt;AC: GET /parkings/{id}/spots?start&amp;duration
+    AC-&gt;&gt;R: HTTP GET (JSON)
+    R-&gt;&gt;DB: places + réservations confirmées qui chevauchent
+    R--&gt;&gt;UI: places avec available=true/false
+    C-&gt;&gt;UI: « Calculer le prix »
+    UI-&gt;&gt;SC: calculatePrice(parkingId, durée, type)
+    SC-&gt;&gt;WS: enveloppe SOAP calculatePrice
+    WS--&gt;&gt;SC: priceQuote (JAXB → XML)
+    C-&gt;&gt;UI: « Réserver cette place »
+    UI-&gt;&gt;SC: validateReservation(request)
+    SC-&gt;&gt;WS: SOAP validateReservation
+    WS-&gt;&gt;RS: validate(...) sans enregistrement
+    RS--&gt;&gt;WS: ValidationReport (valid / erreurs)
+    WS--&gt;&gt;UI: validationResult
+    UI-&gt;&gt;C: fenêtre de confirmation (récapitulatif + montant)
+    C-&gt;&gt;UI: confirme
+    UI-&gt;&gt;AC: POST /reservations {spotId, startTime, durationHours, plate}
+    AC-&gt;&gt;R: HTTP POST + Authorization: Bearer
+    R-&gt;&gt;RS: create(principal, request)
+    activate RS
+    RS-&gt;&gt;DB: BEGIN puis SELECT … FROM parking_spot WHERE id=? FOR UPDATE
+    RS-&gt;&gt;DB: SELECT réservations CONFIRMEE qui chevauchent
+    alt chevauchement
+        RS--&gt;&gt;R: ConflictException → 409 RESERVATION_CONFLICT
+    else place libre
+        RS-&gt;&gt;DB: INSERT reservation (prix PricingService) + INSERT ticket puis COMMIT
+        RS--&gt;&gt;R: ReservationDto
+        R--&gt;&gt;UI: 201 Created + Location
+    end
+    deactivate RS
+    UI-&gt;&gt;SC: generateTicket(reservationId)
+    SC-&gt;&gt;WS: SOAP generateTicket
+    WS--&gt;&gt;UI: ticket (numéro, QR Code PNG en base64Binary)
+    UI-&gt;&gt;C: écran du ticket avec QR Code
+</pre><figcaption>Figure 6 — Séquence de réservation d'une place</figcaption></figure>
+<h3>Règles métier</h3>
+<table><thead><tr><th>N°</th><th>Règle</th><th>Mise en œuvre</th></tr></thead><tbody><tr><td>1</td><td>Un parking possède plusieurs places</td><td><code>@OneToMany(cascade = ALL, orphanRemoval = true)</code></td></tr><tr><td>2</td><td>Un utilisateur effectue plusieurs réservations</td><td><code>Reservation.user @ManyToOne</code></td></tr><tr><td>3</td><td>Une réservation concerne une place et une période</td><td><code>startTime</code>, <code>endTime</code>, contrainte SQL <code>end_time &gt; start_time</code></td></tr><tr><td>4</td><td>Pas de chevauchement de réservations confirmées</td><td>Verrou pessimiste sur la place + requête <code>findOverlapping</code> dans la même transaction</td></tr><tr><td>5</td><td>Une réservation annulée reste dans l'historique</td><td>Statut <code>ANNULEE</code> + <code>cancelledAt</code> ; DELETE REST = annulation logique</td></tr><tr><td>6</td><td>Un ticket est associé à une réservation confirmée</td><td><code>TicketService.issue</code> appelé lors de la création</td></tr><tr><td>7</td><td>Prix cohérent avec le tarif</td><td><code>PricingService</code> : jours × plafond + heures × tarif, × coefficient du type</td></tr></tbody></table>
+</section><section class="chapter"><h2>6. Technologies</h2><table><thead><tr><th>Domaine</th><th>Technologie</th><th>Justification</th></tr></thead><tbody><tr><td>Langage, build</td><td>Java 17, Maven multi-modules</td><td>Version LTS imposée ; deux modules indépendants (serveur, client)</td></tr><tr><td>SOAP</td><td>Jakarta XML Web Services 4 (Metro jaxws-rt 4.0.2), JAXB 4, wsimport</td><td>JAX-WS n'est plus inclus dans le JDK depuis Java 11 : API + implémentation ajoutées explicitement</td></tr><tr><td>REST</td><td>Jakarta REST 3.1 — Jersey 3.1.9 sur Grizzly, Jackson</td><td>Implémentation de référence, serveur embarqué léger, JSON avec dates ISO-8601</td></tr><tr><td>Persistance</td><td>Jakarta Persistence 3.1 — Hibernate 6.6, HikariCP</td><td>ORM standard ; validation du schéma SQL au démarrage</td></tr><tr><td>Base</td><td>MySQL 8 (testée sur MariaDB 10.4)</td><td>SGBD relationnel demandé ; contraintes CHECK, clés étrangères, index</td></tr><tr><td>XML</td><td>JAXP (SchemaFactory, Validator, DOM, XPath)</td><td>API standard du JDK</td></tr><tr><td>Interface</td><td>JavaFX 21 (FXML, CSS), Ikonli</td><td>Interface moderne déclarative, icônes vectorielles</td></tr><tr><td>IA</td><td>API Gemini (REST generateContent)</td><td>Compréhension du langage naturel ; mode secours sans dépendance externe</td></tr><tr><td>QR Code</td><td>ZXing 3.5</td><td>Génération et décodage (tests) des QR Codes</td></tr><tr><td>Sécurité</td><td>BCrypt, jetons Bearer</td><td>Mots de passe hachés, autorisations côté serveur</td></tr><tr><td>Tests</td><td>JUnit 5, H2, Postman/newman, SoapUI</td><td>Tests automatisés à tous les niveaux</td></tr></tbody></table><p>Toutes les API Jakarta utilisent l'espace de noms <code>jakarta.*</code> (Jakarta EE 10) ; aucune dépendance <code>javax.*</code> n'est mélangée, hormis JAXP (<code>javax.xml</code>), qui fait partie de Java SE.</p></section><section class="chapter"><h2>7. Réalisation XML</h2>
+<p>Le fichier <code>xml/reservations.xml</code> contient dix réservations aux statuts variés. Le schéma
+<code>xml/reservation.xsd</code> définit la structure, les éléments obligatoires (l'immatriculation est
+facultative), les types et les contraintes.</p>
+<figure class="code"><figcaption>Extrait de reservation.xsd — type d&#x27;une réservation</figcaption><pre><code>    &lt;xs:complexType name=&quot;ReservationType&quot;&gt;
+        &lt;xs:sequence&gt;
+            &lt;xs:element name=&quot;clientId&quot; type=&quot;ClientIdType&quot;/&gt;
+            &lt;xs:element name=&quot;parkingId&quot; type=&quot;ParkingIdType&quot;/&gt;
+            &lt;xs:element name=&quot;placeId&quot; type=&quot;PlaceIdType&quot;/&gt;
+            &lt;xs:element name=&quot;vehicule&quot; type=&quot;ImmatriculationType&quot; minOccurs=&quot;0&quot;/&gt;
+            &lt;xs:element name=&quot;dateDebut&quot; type=&quot;xs:dateTime&quot;/&gt;
+            &lt;xs:element name=&quot;duree&quot; type=&quot;DureeType&quot;/&gt;
+            &lt;xs:element name=&quot;prix&quot; type=&quot;PrixType&quot;/&gt;
+            &lt;xs:element name=&quot;statut&quot; type=&quot;StatutType&quot;/&gt;
+        &lt;/xs:sequence&gt;
+        &lt;xs:attribute name=&quot;id&quot; type=&quot;ReservationIdType&quot; use=&quot;required&quot;/&gt;
+    &lt;/xs:complexType&gt;
+</code></pre></figure>
+<figure class="code"><figcaption>Contrainte de motif sur l&#x27;identifiant</figcaption><pre><code>    &lt;xs:simpleType name=&quot;ReservationIdType&quot;&gt;
+        &lt;xs:restriction base=&quot;xs:ID&quot;&gt;
+            &lt;xs:pattern value=&quot;RES[0-9]{3,6}&quot;/&gt;
+        &lt;/xs:restriction&gt;
+    &lt;/xs:simpleType&gt;</code></pre></figure>
+<p>La validation utilise JAXP. Un <code>ErrorHandler</code> personnalisé collecte <b>toutes</b> les erreurs
+avec leur ligne et leur colonne. L'accès aux entités externes est désactivé (protection XXE).</p>
+<figure class="code"><figcaption>XmlValidationService — chargement du schéma</figcaption><pre><code>            SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+            // Sécurité : interdit le chargement de ressources externes (protection XXE)
+            factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, &quot;&quot;);
+            factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, &quot;file&quot;);
+            this.schema = factory.newSchema(xsdPath.toFile());
+        } catch (SAXException e) {</code></pre></figure>
+<p>Les requêtes XPath sont exécutées sur le document chargé en DOM :</p>
+<table><thead><tr><th>Requête</th><th>Méthode Java</th><th>Résultat obtenu</th></tr></thead><tbody><tr><td><code>//reservation[@id='RES001']</code></td><td><code>findById("RES001")</code></td><td>1 nœud (CL001, PARK001, 2 h, 5.00 TND)</td></tr><tr><td><code>//reservation[statut='CONFIRMEE']</code></td><td><code>findConfirmed()</code></td><td>5 nœuds</td></tr><tr><td><code>//reservation[duree &gt; 2]</code></td><td><code>findLongerThan(2)</code></td><td>6 nœuds</td></tr><tr><td><code>count(//reservation)</code></td><td><code>count()</code></td><td>10</td></tr><tr><td><code>sum(//reservation[statut='CONFIRMEE']/prix)</code></td><td><code>confirmedRevenue()</code></td><td>37.88 TND</td></tr></tbody></table>
+<p>Le document <code>reservations-invalid.xml</code> produit <b>12 erreurs</b> (identifiant trop court, statut hors
+énumération, élément <code>parkingId</code> manquant, durée négative, prix à trois décimales, identifiant dupliqué).
+Enfin, <code>XmlExportService</code> convertit les réservations de MySQL en XML avec JAXB, le schéma étant
+attaché au <code>Marshaller</code> : un document non conforme ne peut pas être produit.</p>
+<figure class="shot"><img src="../screenshots/19-admin-xml-validation-xsd.png" style="width:88%"><figcaption>Figure 7 — Validation XSD dans l'espace administrateur</figcaption></figure>
+</section><section class="chapter"><h2>8. Réalisation SOAP</h2>
+<h3>Cycle de vie du service web</h3>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    A[&quot;1. Contrat Java (SEI)&lt;br/&gt;ParkingSoapService&lt;br/&gt;@WebService @WebMethod @WebParam&quot;] --&gt; B[&quot;2. Implémentation&lt;br/&gt;ParkingSoapServiceImpl&lt;br/&gt;(endpointInterface)&quot;]
+    B --&gt; C[&quot;3. Publication&lt;br/&gt;Endpoint.create(impl).publish(url)&lt;br/&gt;SoapServer&quot;]
+    C --&gt; D[&quot;4. WSDL + XSD générés&lt;br/&gt;/ws/parking?wsdl&lt;br/&gt;/ws/parking?xsd=1&quot;]
+    D --&gt; E[&quot;5. Génération du client&lt;br/&gt;wsimport (jaxws-maven-plugin)&lt;br/&gt;→ proxy ParkingService&quot;]
+    E --&gt; F[&quot;6. Invocation&lt;br/&gt;port.calculatePrice(…)&lt;br/&gt;JAXB : objet ⇄ XML&quot;]
+    F --&gt; G[&quot;7. Réponse ou SOAP Fault&lt;br/&gt;ReservationFault (@WebFault)&lt;br/&gt;detail = ReservationFaultInfo&quot;]
+    G --&gt; H[&quot;8. Arrêt&lt;br/&gt;endpoint.stop()&lt;br/&gt;(hook d&#x27;arrêt du serveur)&quot;]
+</pre><figcaption>Figure 8 — Cycle de vie du service SOAP</figcaption></figure>
+<h3>Contrat</h3>
+<figure class="code"><figcaption>ParkingSoapService — contrat (Service Endpoint Interface)</figcaption><pre><code>@WebService(name = &quot;ParkingSoapService&quot;, targetNamespace = SoapNamespaces.NS)
+@SOAPBinding(style = SOAPBinding.Style.DOCUMENT, use = SOAPBinding.Use.LITERAL)
+public interface ParkingSoapService {
+
+    /**
+     * Vérifie qu&#x27;une demande de réservation est valide (données + règles métier : place en service,
+     * parking ouvert, pas de chevauchement) SANS l&#x27;enregistrer.
+     */
+    @WebMethod(operationName = &quot;validateReservation&quot;)
+    @WebResult(name = &quot;validationResult&quot;)
+    ValidationResult validateReservation(
+            @WebParam(name = &quot;reservationRequest&quot;) ReservationRequest request) throws ReservationFault;
+
+    /** Calcule le prix d&#x27;une réservation selon le parking, la durée et le type de place. */
+    @WebMethod(operationName = &quot;calculatePrice&quot;)
+    @WebResult(name = &quot;priceQuote&quot;)
+    PriceQuote calculatePrice(
+            @WebParam(name = &quot;parkingId&quot;) long parkingId,
+            @WebParam(name = &quot;durationHours&quot;) int durationHours,
+            @WebParam(name = &quot;spotType&quot;) String spotType) throws ReservationFault;
+
+    /** Génère (ou renvoie s&#x27;il existe déjà) le ticket d&#x27;une réservation confirmée, avec son QR Code. */
+    @WebMethod(operationName = &quot;generateTicket&quot;)
+    @WebResult(name = &quot;ticket&quot;)
+    TicketInfo generateTicket(
+            @WebParam(name = &quot;reservationId&quot;) long reservationId) throws ReservationFault;
+}</code></pre></figure>
+<h3>Implémentation et SOAP Fault</h3>
+<p>L'implémentation délègue aux services métier et traduit toute exception métier en
+<code>ReservationFault</code>, annotée <code>@WebFault</code>. Le détail du fault contient un code fonctionnel
+(<code>RESERVATION_NOT_FOUND</code>, <code>RESERVATION_NOT_CONFIRMED</code>, <code>VALIDATION_ERROR</code>,
+<code>PARKING_NOT_FOUND</code>, <code>INVALID_REQUEST</code>).</p>
+<figure class="code"><figcaption>ParkingSoapServiceImpl — traduction des exceptions en SOAP Fault</figcaption><pre><code>    private &lt;T&gt; T call(Supplier&lt;T&gt; action) throws ReservationFault {
+        try {
+            return action.get();
+        } catch (ParkSmartException e) {
+            throw new ReservationFault(e.getMessage(), new ReservationFaultInfo(e.getCode(), e.getMessage(), e.getDetails()));
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, &quot;Erreur interne SOAP&quot;, e);
+            throw new ReservationFault(&quot;Erreur interne du service&quot;,
+                    new ReservationFaultInfo(&quot;INTERNAL_ERROR&quot;, &quot;Erreur interne du service : &quot; + e.getMessage(), List.of()));
+        }
+    }
+}</code></pre></figure>
+<h3>JAXB</h3>
+<p>Les objets échangés (<code>ReservationRequest</code>, <code>ValidationResult</code>, <code>PriceQuote</code>,
+<code>TicketInfo</code>, <code>ReservationFaultInfo</code>) sont annotés JAXB. Un adaptateur convertit
+<code>LocalDateTime</code> en <code>xs:dateTime</code> ; l'image PNG du QR Code (<code>byte[]</code>) est
+transmise en <code>xs:base64Binary</code>.</p>
+<h3>Publication, WSDL et client</h3>
+<p>Le service est publié par <code>Endpoint.publish("http://localhost:8081/ws/parking")</code> avec un pool de
+threads. Le WSDL est consultable à l'adresse <code>http://localhost:8081/ws/parking?wsdl</code>. Le client
+JavaFX utilise un <b>proxy généré par wsimport</b> (plugin <code>jaxws-maven-plugin</code>) à partir d'une copie
+versionnée du WSDL :</p>
+<figure class="code"><figcaption>SoapReservationClient — obtention du proxy</figcaption><pre><code>                ParkingService service = new ParkingService(new URL(UiConfig.soapUrl() + &quot;?wsdl&quot;));
+                port = service.getParkingServicePort();
+                ((BindingProvider) port).getRequestContext()
+                        .put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, UiConfig.soapUrl());</code></pre></figure>
+<p>Sortie réelle du client console <code>SoapClientDemo</code> :</p>
+<pre class="console">=== 1. calculatePrice(parkingId=1, durationHours=3, spotType=ELECTRIQUE) ===
+   → 9.38 TND  (3 h × 2.50 TND = 7.50 TND ; type Électrique (borne) × 1.25 → 9.38 TND)
+
+=== 2. validateReservation(spotId=5, demain 10:00, 2 h) ===
+   → valide = true, prix estimé = 6.25, erreurs = []
+
+=== 3. validateReservation avec des données invalides ===
+   → valide = false
+     - La date de début ne peut pas être dans le passé.
+     - La durée doit être comprise entre 1 et 72 heures.
+     - Immatriculation invalide (4 à 15 caractères alphanumériques, ex. 123 TU 4567).
+     - Place introuvable (id = 424242).
+
+=== 4. generateTicket(reservationId=5) ===
+   → ticket TCK-20261205-WJFMCS | Parking Sfax El Jadida place A-06 | QR = PARKSMART|TCK-20261205-WJFMCS|c129017d853c2409a20cb7ac5738f7c7 | image PNG 10580 car. base64
+
+=== 5. generateTicket(reservationId=82) → SOAP Fault attendu ===
+   → SOAP Fault reçu : code = RESERVATION_NOT_CONFIRMED | message = La réservation RES000082 est annulée : aucun ticket ne peut être délivré.</pre>
+</section><section class="chapter"><h2>9. Réalisation REST</h2>
+<p>L'API REST est développée avec Jersey et publiée sur un serveur Grizzly embarqué
+(<code>http://localhost:8080/api</code>). Les échanges se font en JSON (Jackson).</p>
+<figure class="code"><figcaption>ReservationResource — création (201 + Location)</figcaption><pre><code>    /** Création : 201 + en-tête Location ; 400 si données invalides ; 409 si la place est déjà réservée. */
+    @POST
+    public Response create(@Context SecurityContext sc, ReservationRequest request, @Context UriInfo uri) {
+        ReservationDto created = reservationService.create(RestSupport.principal(sc), request);
+        return Response.created(uri.getAbsolutePathBuilder().path(String.valueOf(created.id())).build())
+                .entity(created).build();
+    }
+
+    /** Modification de la période, de la place ou de l&#x27;immatriculation (réservation future confirmée). */</code></pre></figure>
+<table><thead><tr><th>Ressource</th><th>Opérations</th></tr></thead><tbody><tr><td><code>/parkings</code></td><td>GET (liste, filtres), GET <code>/search</code> (disponibles), GET/POST/PUT/DELETE, GET <code>/{id}/spots</code></td></tr><tr><td><code>/spots</code></td><td>GET, GET/{id}, POST, PUT, DELETE</td></tr><tr><td><code>/reservations</code></td><td>GET (ADMIN : toutes ; DRIVER : les siennes), <code>/me</code>, GET/{id}, POST, PUT, DELETE (annulation), PUT <code>/{id}/cancel</code>, GET <code>/{id}/ticket</code></td></tr><tr><td><code>/users</code></td><td>GET, GET/{id}, POST, PUT, DELETE, GET <code>/{id}/reservations</code></td></tr><tr><td><code>/tariffs</code></td><td>GET, GET/{parkingId}, PUT/{parkingId}, GET <code>/quote</code></td></tr><tr><td><code>/stats</code>, <code>/assistant</code>, <code>/xml</code>, <code>/auth</code>, <code>/tickets</code></td><td>Statistiques, assistant, module XML, authentification, QR Code</td></tr></tbody></table>
+<h3>Codes HTTP et gestion centralisée des erreurs</h3>
+<p>Les exceptions métier portent leur statut HTTP. Des <code>ExceptionMapper</code> produisent un format JSON
+unique : <code>{"status", "code", "message", "details", "path", "timestamp"}</code>.</p>
+<table><thead><tr><th>Code</th><th>Cas d'usage dans ParkSmart AI</th></tr></thead><tbody><tr><td>200</td><td>Lecture, modification</td></tr><tr><td>201</td><td>Création (avec en-tête <code>Location</code>)</td></tr><tr><td>204</td><td>Suppression, annulation par DELETE, déconnexion</td></tr><tr><td>400</td><td>Données invalides, JSON mal formé, paramètre de date incorrect</td></tr><tr><td>401</td><td>Jeton absent ou expiré, identifiants incorrects</td></tr><tr><td>403</td><td>Rôle insuffisant (ex. un conducteur sur <code>/stats</code>)</td></tr><tr><td>404</td><td>Ressource ou URL inexistante</td></tr><tr><td>409</td><td>Chevauchement de réservation, e-mail ou code déjà utilisé, suppression d'une ressource avec historique</td></tr><tr><td>500</td><td>Erreur imprévue (trace journalisée côté serveur uniquement)</td></tr></tbody></table>
+<h3>Sécurité</h3>
+<p>Les ressources protégées sont annotées <code>@Secured</code> (avec éventuellement un rôle). Le filtre
+<code>AuthenticationFilter</code> vérifie le jeton <code>Bearer</code>, puis le rôle, avant l'exécution de la
+méthode. Les mots de passe sont hachés avec BCrypt et jamais renvoyés au client.</p>
+</section><section class="chapter"><h2>10. Base de données</h2>
+<figure class="diagram"><pre class="mermaid">erDiagram
+    USERS ||--o{ RESERVATION : effectue
+    PARKING ||--|{ PARKING_SPOT : possede
+    PARKING_SPOT ||--o{ RESERVATION : concerne
+    RESERVATION ||--o| TICKET : genere
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar password_hash &quot;BCrypt&quot;
+        varchar role &quot;ADMIN ou DRIVER&quot;
+        boolean active
+    }
+    PARKING {
+        bigint id PK
+        varchar code UK &quot;PARK001&quot;
+        varchar city
+        varchar zone
+        decimal hourly_rate
+        decimal daily_rate
+    }
+    PARKING_SPOT {
+        bigint id PK
+        bigint parking_id FK
+        varchar code &quot;unique par parking&quot;
+        varchar type &quot;STANDARD COMPACT ELECTRIQUE PMR&quot;
+        varchar status &quot;EN_SERVICE HORS_SERVICE&quot;
+    }
+    RESERVATION {
+        bigint id PK
+        varchar reference UK &quot;RES000001&quot;
+        bigint user_id FK
+        bigint spot_id FK
+        datetime start_time
+        datetime end_time
+        int duration_hours &quot;1 a 72&quot;
+        decimal price
+        varchar status &quot;CONFIRMEE ANNULEE TERMINEE&quot;
+        int version &quot;verrou optimiste&quot;
+    }
+    TICKET {
+        bigint id PK
+        varchar ticket_number UK
+        bigint reservation_id FK
+        varchar qr_token UK
+        datetime valid_until
+    }
+</pre><figcaption>Figure 9 — Modèle relationnel</figcaption></figure>
+<p>Le script <code>database/schema.sql</code> crée les tables <code>users</code>, <code>parking</code>,
+<code>parking_spot</code>, <code>reservation</code> et <code>ticket</code>, avec clés primaires et étrangères,
+contraintes d'unicité, contraintes <code>CHECK</code> (rôles, statuts, durée de 1 à 72 h, période
+cohérente, tarifs) et un index dédié à la détection des chevauchements. Au démarrage, Hibernate
+<b>valide</b> ce schéma contre les entités. Le script <code>seed.sql</code> fournit 8 parkings, 134 places,
+8 utilisateurs et 88 réservations, avec des dates relatives à l'heure courante.</p>
+<h3>Gestion de la concurrence</h3>
+<figure class="code"><figcaption>ReservationService.create — verrou puis contrôle des chevauchements</figcaption><pre><code>            // Verrou pessimiste : les réservations concurrentes de cette place attendent ici.
+            ParkingSpot spot = spots.findByIdForUpdate(req.spotId())
+                    .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Place&quot;, req.spotId()));
+            checkSpotUsable(spot);
+
+            LocalDateTime start = req.startTime().withSecond(0).withNano(0);
+            LocalDateTime end = start.plusHours(req.durationHours());
+            if (!reservations.findOverlapping(spot.getId(), start, end, null).isEmpty()) {
+                throw ConflictException.reservationOverlap(spot.getCode());
+            }
+</code></pre></figure>
+<figure class="code"><figcaption>ReservationRepository.findOverlapping (JPQL)</figcaption><pre><code>    public List&lt;Reservation&gt; findOverlapping(Long spotId, LocalDateTime start, LocalDateTime end, Long excludeReservationId) {
+        return em().createQuery(&quot;&quot;&quot;
+                        SELECT r FROM Reservation r
+                        WHERE r.spot.id = :spotId
+                          AND r.status = com.parksmart.model.ReservationStatus.CONFIRMEE
+                          AND r.startTime &lt; :end AND r.endTime &gt; :start
+                          AND (:exclude IS NULL OR r.id &lt;&gt; :exclude)&quot;&quot;&quot;, Reservation.class)
+                .setParameter(&quot;spotId&quot;, spotId)
+                .setParameter(&quot;start&quot;, start)
+                .setParameter(&quot;end&quot;, end)
+                .setParameter(&quot;exclude&quot;, excludeReservationId)
+                .getResultList();
+    }
+</code></pre></figure>
+<p>Le verrou <code>PESSIMISTIC_WRITE</code> (<code>SELECT … FOR UPDATE</code>) sérialise les réservations d'une
+même place : une seconde transaction attend la fin de la première avant de vérifier les chevauchements. Le test
+<code>reservationsConcurrentesUneSeuleReussit</code> lance 8 réservations simultanées : une seule réussit, les 7
+autres reçoivent un conflit.</p>
+</section><section class="chapter"><h2>11. Interface graphique</h2>
+<p>L'interface JavaFX adopte un style SaaS clair : fond gris très clair, bleu professionnel et cyan, cartes
+arrondies avec ombres légères, icônes vectorielles, notifications et fenêtres de confirmation. Les
+contrôleurs n'effectuent aucun appel réseau directement : ils passent par les classes de
+<code>ui/service</code>, exécutées en arrière-plan pour garder l'interface fluide. Toutes les captures
+ci-dessous ont été produites automatiquement par le test <code>UiTourTest</code> sur l'application réelle.</p>
+<figure class="shot"><img src="../screenshots/01-connexion.png" style="width:100%"><figcaption>Figure 10 — Connexion (indicateur d'état du serveur)</figcaption></figure>
+<figure class="shot"><img src="../screenshots/03-conducteur-tableau-de-bord.png" style="width:100%"><figcaption>Figure 11 — Tableau de bord du conducteur</figcaption></figure>
+<figure class="shot"><img src="../screenshots/04-recherche-parkings.png" style="width:100%"><figcaption>Figure 12 — Recherche des parkings disponibles</figcaption></figure>
+<figure class="shot"><img src="../screenshots/05-details-parking-prix-soap.png" style="width:100%"><figcaption>Figure 13 — Plan des places et prix calculé par le service SOAP</figcaption></figure>
+<figure class="shot"><img src="../screenshots/06-confirmation-reservation.png" style="width:55%"><figcaption>Figure 14 — Confirmation de la réservation</figcaption></figure>
+<figure class="shot"><img src="../screenshots/07-ticket-qr-code.png" style="width:100%"><figcaption>Figure 15 — Ticket avec QR Code (reçu par generateTicket)</figcaption></figure>
+<figure class="shot"><img src="../screenshots/08-historique-reservations.png" style="width:100%"><figcaption>Figure 16 — Historique des réservations</figcaption></figure>
+<figure class="shot"><img src="../screenshots/12-admin-tableau-de-bord.png" style="width:100%"><figcaption>Figure 17 — Tableau de bord administrateur</figcaption></figure>
+<figure class="shot"><img src="../screenshots/13-admin-parkings.png" style="width:100%"><figcaption>Figure 18 — Gestion des parkings</figcaption></figure>
+<figure class="shot"><img src="../screenshots/16-admin-utilisateurs.png" style="width:100%"><figcaption>Figure 19 — Gestion des utilisateurs</figcaption></figure>
+<figure class="shot"><img src="../screenshots/17b-admin-tarifs-simulation-soap.png" style="width:100%"><figcaption>Figure 20 — Gestion des tarifs et simulateur SOAP</figcaption></figure>
+<figure class="shot"><img src="../screenshots/18-admin-statistiques.png" style="width:100%"><figcaption>Figure 21 — Statistiques</figcaption></figure>
+</section><section class="chapter"><h2>12. Intégration de Gemini</h2>
+<p>L'assistant transforme une demande en langage naturel en critères de recherche, puis interroge les
+<b>données réelles</b>. Le traitement se déroule en trois étapes :</p>
+<ol>
+<li><b>Compréhension</b> : Gemini extrait les critères au format JSON (zone, ville, durée, budget, type de
+place, horaire). Les valeurs incohérentes avec la base (zone inexistante, durée hors bornes) sont
+ignorées. Sans clé ou en cas d'erreur, un extracteur à base de règles prend le relais.</li>
+<li><b>Recherche</b> : <code>ParkingService.searchAvailable</code> calcule les places libres et les prix dans
+MySQL ; la liste des recommandations est construite <b>uniquement</b> à partir de ces résultats.</li>
+<li><b>Explication</b> : Gemini rédige un court texte à partir des seules données transmises. Le garde-fou
+<code>AnswerGuard</code> rejette le texte s'il cite un montant absent des données ; un texte standard est alors affiché.</li>
+</ol>
+<p>La clé est lue dans la variable <code>GEMINI_API_KEY</code> (ou dans le fichier <code>.env</code>, ignoré par
+Git) et transmise dans l'en-tête <code>x-goog-api-key</code> ; elle n'apparaît ni dans le code ni dans le dépôt.
+Le mode actif (« Gemini actif » ou « Mode secours ») est affiché dans l'interface.</p>
+<figure class="shot"><img src="../screenshots/11-assistant-intelligent.png" style="width:100%"><figcaption>Figure 22 — Assistant intelligent (mode Gemini) : critères, réponse et recommandations issues de la base</figcaption></figure>
+</section><section class="chapter"><h2>13. Tests</h2><table><thead><tr><th>Campagne</th><th>Outil</th><th>Résultat obtenu</th></tr></thead><tbody><tr><td>Tests unitaires et d'intégration du backend</td><td>JUnit 5 + H2, serveurs SOAP/REST réels</td><td>49 tests, 0 échec</td></tr><tr><td>Parcours complet de l'interface</td><td>UiTourTest (JavaFX)</td><td>7 scénarios, 0 échec, 21 captures</td></tr><tr><td>API REST</td><td>Postman / newman</td><td>69 requêtes, 117 assertions, 0 échec</td></tr><tr><td>Service SOAP</td><td>SoapUI 5.10 testrunner</td><td>4 cas, 10 étapes, 32 assertions, 0 échec</td></tr><tr><td>Module XML</td><td>XmlDemo</td><td>Document valide ; document invalide : 12 erreurs ; XPath conformes</td></tr></tbody></table><p>Les tests ont aussi permis de détecter et corriger de vraies anomalies : un client HTTP qui tentait
+une mise à niveau HTTP/2 non gérée par Grizzly, une date <code>xs:dateTime</code> mal formée envoyée au service
+SOAP, des textes invisibles dans les zones défilantes de l'interface, ou encore un code d'erreur contenant un
+accent. Le détail figure dans <code>documentation/TESTS.md</code>.</p></section><section class="chapter"><h2>14. Difficultés rencontrées</h2><table><thead><tr><th>Difficulté</th><th>Solution retenue</th></tr></thead><tbody><tr><td>JAX-WS absent de Java 17 et risque de mélange <code>javax</code> / <code>jakarta</code></td><td>Dépendances Jakarta EE 10 alignées (jaxws-rt 4, Jersey 3, Hibernate 6) ; une seule implémentation JAXB sur le classpath (exclusion de celle apportée par Hibernate)</td></tr><tr><td>Réservations simultanées sur la même place</td><td>Transaction + verrou pessimiste sur la place + verrou optimiste <code>@Version</code> ; test multi-thread</td></tr><tr><td>Compiler le client SOAP sans serveur démarré</td><td>Copie versionnée du WSDL et du XSD dans <code>frontend/src/main/wsdl</code>, utilisée par wsimport</td></tr><tr><td>Dates Java (<code>LocalDateTime</code>) inconnues de JAXB</td><td><code>XmlAdapter</code> dédié et <code>@XmlSchemaType(name = "dateTime")</code></td></tr><tr><td>Empêcher l'IA d'inventer des parkings ou des prix</td><td>Recommandations construites par le backend, critères filtrés, garde-fou sur les montants, mode secours</td></tr><tr><td>Modèle Gemini indisponible pour les nouveaux comptes</td><td>Modèle configurable (<code>GEMINI_MODEL</code>) ; liste des modèles interrogée, <code>gemini-3.5-flash-lite</code> retenu</td></tr><tr><td>Données de démonstration qui vieillissent</td><td>Script SQL avec des dates relatives à <code>NOW()</code></td></tr></tbody></table></section><section class="chapter"><h2>15. Conclusion et perspectives</h2>
+<p>ParkSmart AI atteint les objectifs fixés : un module XML complet (XSD, validation JAXP, XPath, JAXB), un
+service SOAP au cycle de vie complet (contrat, publication, WSDL, proxy client, SOAP Fault), une API REST
+connectée à MySQL avec un CRUD complet et des codes HTTP adaptés, et une interface JavaFX moderne qui
+consomme les deux styles de services. Les règles métier, notamment l'absence de double réservation, sont
+garanties côté serveur et vérifiées par des tests automatisés à plusieurs niveaux.</p>
+<p>Ce projet nous a permis de comprendre concrètement l'intérêt de la SOA : des services faiblement couplés,
+décrits par des contrats, réutilisés par plusieurs canaux. Il nous a aussi montré la complémentarité de SOAP
+(rigueur du contrat) et de REST (simplicité).</p>
+<p><b>Perspectives :</b></p>
+<ul>
+<li>paiement en ligne et facturation ;</li>
+<li>sécurisation du service SOAP par WS-Security et passage à HTTPS ;</li>
+<li>jetons JWT signés et stockage des sessions partagé (Redis) pour plusieurs instances ;</li>
+<li>carte interactive des parkings et capteurs IoT d'occupation réelle ;</li>
+<li>application mobile consommant la même API REST ;</li>
+<li>déploiement conteneurisé (Docker) et supervision.</li>
+</ul>
+</section>
+<script>
+mermaid.initialize({ startOnLoad: false, theme: 'neutral', flowchart: { useMaxWidth: true }, sequence: { useMaxWidth: true } });
+mermaid.run().then(() => document.body.setAttribute('data-mermaid', 'ok'));
+</script>
+</body></html>

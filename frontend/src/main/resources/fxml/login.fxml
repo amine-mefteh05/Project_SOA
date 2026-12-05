@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.parksmart.ui.controller.LoginController" styleClass="app-root">
+
+    <!-- Panneau de marque (gauche) -->
+    <VBox fx:id="brandPane" styleClass="login-brand" spacing="26" prefWidth="560" minWidth="460" HBox.hgrow="SOMETIMES">
+        <HBox fx:id="brandHeader" spacing="14" alignment="CENTER_LEFT"/>
+        <VBox spacing="10">
+            <Label text="Stationnez plus malin." styleClass="brand-title" wrapText="true"/>
+            <Label text="Trouvez, réservez et accédez à votre place de parking en quelques secondes, avec un assistant intelligent qui comprend vos besoins."
+                   styleClass="brand-tagline" wrapText="true"/>
+        </VBox>
+        <VBox fx:id="featureList" spacing="16"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label fx:id="teamLabel" styleClass="footer" wrapText="true"/>
+    </VBox>
+
+    <!-- Formulaire (droite) -->
+    <StackPane styleClass="login-form-pane" HBox.hgrow="ALWAYS">
+        <VBox styleClass="card, login-card" spacing="18" maxWidth="440" maxHeight="-Infinity">
+            <VBox spacing="4">
+                <Label fx:id="formTitle" text="Bon retour parmi nous" styleClass="h1"/>
+                <Label fx:id="formSubtitle" text="Connectez-vous pour gérer vos stationnements." styleClass="muted"/>
+            </VBox>
+            <HBox styleClass="segmented" spacing="4">
+                <ToggleButton fx:id="loginTab" text="Connexion" selected="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="registerTab" text="Inscription" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <!-- Connexion -->
+            <VBox fx:id="loginForm" spacing="12">
+                <VBox spacing="6">
+                    <Label text="Adresse e-mail" styleClass="field-label"/>
+                    <TextField fx:id="emailField" promptText="vous@exemple.tn"/>
+                </VBox>
+                <VBox spacing="6">
+                    <Label text="Mot de passe" styleClass="field-label"/>
+                    <PasswordField fx:id="passwordField" promptText="••••••••"/>
+                </VBox>
+                <Button fx:id="loginButton" text="Se connecter" styleClass="btn-primary" maxWidth="Infinity" defaultButton="true"/>
+                <VBox spacing="6">
+                    <Label text="Comptes de démonstration" styleClass="muted-small"/>
+                    <HBox spacing="8">
+                        <Button fx:id="demoDriverButton" text="Conducteur" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="demoAdminButton" text="Administrateur" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <!-- Inscription -->
+            <VBox fx:id="registerForm" spacing="12" visible="false" managed="false">
+                <VBox spacing="6">
+                    <Label text="Nom complet" styleClass="field-label"/>
+                    <TextField fx:id="regNameField" promptText="Prénom Nom"/>
+                </VBox>
+                <HBox spacing="10">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="E-mail" styleClass="field-label"/>
+                        <TextField fx:id="regEmailField" promptText="vous@exemple.tn"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="Téléphone" styleClass="field-label"/>
+                        <TextField fx:id="regPhoneField" promptText="+216 22 000 000"/>
+                    </VBox>
+                </HBox>
+                <VBox spacing="6">
+                    <Label text="Mot de passe (8 caractères min., lettre + chiffre)" styleClass="field-label"/>
+                    <PasswordField fx:id="regPasswordField" promptText="••••••••"/>
+                </VBox>
+                <Button fx:id="registerButton" text="Créer mon compte conducteur" styleClass="btn-primary" maxWidth="Infinity"/>
+            </VBox>
+
+            <Label fx:id="errorLabel" styleClass="form-error" wrapText="true" visible="false" managed="false" maxWidth="Infinity"/>
+            <HBox fx:id="statusBox" spacing="8" alignment="CENTER_LEFT"/>
+        </VBox>
+    </StackPane>
+</HBox>

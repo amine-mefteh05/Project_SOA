@@ -1,0 +1,47 @@
+
+=== 1. VALIDATION XSD (JAXP) - document valide ============================
+  Document : reservations.xml -> VALIDE ✔
+
+=== 2. VALIDATION XSD (JAXP) - document invalide ==========================
+  Document : reservations-invalid.xml -> INVALIDE ✘ (12 erreur(s))
+    [ERREUR] ligne 13, colonne 29 : La valeur 'RES01' n'est pas un facet valide par rapport au modèle 'RES[0-9]{3,6}' pour le type 'ReservationIdType'.
+    [ERREUR] ligne 13, colonne 29 : La valeur 'RES01' de l'attribut 'id' de l'élément 'reservation' n'est pas valide par rapport à son type, 'ReservationIdType'.
+    [ERREUR] ligne 20, colonne 33 : La valeur 'VALIDEE' n'est pas un facet valide par rapport à l'énumération '[EN_ATTENTE, CONFIRMEE, ANNULEE, TERMINEE]'. Il doit s'agir d'une valeur provenant de l'énumération.
+    [ERREUR] ligne 20, colonne 33 : La valeur 'VALIDEE' de l'élément 'statut' n'est pas valide.
+    [ERREUR] ligne 24, colonne 18 : Contenu non valide trouvé à partir de l'élément 'placeId'. L'une des valeurs '{parkingId}' est attendue.
+    [ERREUR] ligne 26, colonne 26 : La valeur '-3' n'est pas un facet valide par rapport à minInclusive '1' pour le type 'DureeType'.
+    [ERREUR] ligne 26, colonne 26 : La valeur '-3' de l'élément 'duree' n'est pas valide.
+    [ERREUR] ligne 27, colonne 27 : La valeur '4.555' possède 3 chiffres après la virgule, mais le nombre de chiffres après la virgule ne doit pas dépasser 2.
+    [ERREUR] ligne 27, colonne 27 : L'élément 'prix' ne doit comporter aucun enfant ([children]) de type élément et la valeur doit être valide.
+    [ERREUR] ligne 39, colonne 30 : Occurrences multiples de la valeur d'ID 'RES103'.
+    [ERREUR] ligne 39, colonne 30 : La valeur 'RES103' de l'attribut 'id' de l'élément 'reservation' n'est pas valide par rapport à son type, 'ReservationIdType'.
+    [ERREUR] ligne 39, colonne 30 : Valeur unique en double [RES103] déclarée pour la contrainte d'identité "uniqueReservationId" de l'élément "reservations".
+
+=== 3. XPATH //reservation[@id='RES001'] ==================================
+  RES001  | CL001  | PARK001 | PL015  | 2026-12-03T10:00    |   2 h |    5.00 TND | CONFIRMEE
+
+=== 4. XPATH //reservation[statut='CONFIRMEE'] ============================
+  5 résultat(s)
+  RES001  | CL001  | PARK001 | PL015  | 2026-12-03T10:00    |   2 h |    5.00 TND | CONFIRMEE
+  RES002  | CL002  | PARK002 | PL021  | 2026-12-03T14:30    |   3 h |    4.50 TND | CONFIRMEE
+  RES006  | CL002  | PARK001 | PL003  | 2026-12-06T09:00    |   5 h |   15.63 TND | CONFIRMEE
+  RES008  | CL003  | PARK002 | PL025  | 2026-12-07T18:00    |   1 h |    0.75 TND | CONFIRMEE
+  RES010  | CL005  | PARK004 | PL060  | 2026-12-08T07:30    |   8 h |   12.00 TND | CONFIRMEE
+
+=== 5. XPATH //reservation[duree > 2] =====================================
+  6 résultat(s)
+  RES002  | CL002  | PARK002 | PL021  | 2026-12-03T14:30    |   3 h |    4.50 TND | CONFIRMEE
+  RES004  | CL001  | PARK004 | PL057  | 2026-11-28T08:00    |   4 h |    7.20 TND | TERMINEE
+  RES006  | CL002  | PARK001 | PL003  | 2026-12-06T09:00    |   5 h |   15.63 TND | CONFIRMEE
+  RES007  | CL005  | PARK001 | PL010  | 2026-11-25T07:00    |  24 h |   18.00 TND | TERMINEE
+  RES009  | CL004  | PARK003 | PL038  | 2026-12-02T13:00    |   6 h |   12.00 TND | ANNULEE
+  RES010  | CL005  | PARK004 | PL060  | 2026-12-08T07:30    |   8 h |   12.00 TND | CONFIRMEE
+
+=== 6. XPATH - fonctions d'agrégation =====================================
+  count(//reservation)                        = 10
+  sum(//reservation[statut='CONFIRMEE']/prix) = 37.88 TND
+  //reservation[parkingId='PARK001']/@id      = [RES001, RES006, RES007]
+
+=== 7. JAXB - unmarshalling validé du document en objets Java =============
+  source = ParkSmart AI, generatedAt = 2026-12-01T08:00, 10 réservation(s) chargée(s)
+

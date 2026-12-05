@@ -1,0 +1,183 @@
+1
+00:00:01,100 --> 00:00:06,460
+Bonjour ! Nous sommes Chedi Dammak, Amine Mefteh et Mohamed Amine Amri, étudiants en LSI 3.
+
+2
+00:00:06,580 --> 00:00:08,592
+Voici notre projet : ParkSmart AI.
+
+3
+00:00:09,383 --> 00:00:15,293
+En ville, trouver une place fait perdre du temps : informations dispersées, aucune vue des places libres, réservations non centralisées.
+
+4
+00:00:15,413 --> 00:00:17,946
+Et chaque partie du système doit communiquer de façon fiable.
+
+5
+00:00:18,066 --> 00:00:23,514
+ParkSmart AI permet de chercher un parking, de voir les places libres, de réserver et de recevoir un ticket avec QR Code.
+
+6
+00:00:23,634 --> 00:00:29,592
+Nous nous concentrons ici sur le cœur du cours : XML, les services web SOAP et REST, et la communication avec la base de données.
+
+7
+00:00:30,383 --> 00:00:34,627
+Notre architecture est orientée services : le client JavaFX ne touche jamais la base de données.
+
+8
+00:00:34,747 --> 00:00:39,412
+Il ne connaît que deux contrats. REST, sur le port 8080, échange du JSON.
+
+9
+00:00:39,532 --> 00:00:43,895
+SOAP, sur le port 8081, échange du XML décrit par un WSDL.
+
+10
+00:00:44,015 --> 00:00:48,011
+Les deux services délèguent à la même couche métier, qui accède à MySQL grâce à JPA.
+
+11
+00:00:48,131 --> 00:00:49,896
+Chaque règle n'est donc écrite qu'une seule fois.
+
+12
+00:00:50,683 --> 00:00:56,071
+Au TP 1, nous avions modélisé un domaine en XML avec son XSD, puis validé et interrogé le document en Java.
+
+13
+00:00:56,191 --> 00:01:03,605
+Nous avons repris cette démarche : reservations.xml décrit chaque réservation, avec son parking, sa place, sa durée, son prix et son statut.
+
+14
+00:01:04,417 --> 00:01:10,790
+Le XSD fixe les règles : identifiant au format RES suivi de chiffres, durée de 1 à 72 heures, statut dans une liste fermée.
+
+15
+00:01:10,910 --> 00:01:14,160
+Une contrainte xs:unique interdit deux réservations avec le même identifiant.
+
+16
+00:01:14,280 --> 00:01:19,305
+Sur notre fichier volontairement invalide, le validateur JAXP détecte 12 erreurs, avec la ligne et la colonne.
+
+17
+00:01:20,117 --> 00:01:22,448
+XPath nous évite de parcourir le document à la main.
+
+18
+00:01:22,568 --> 00:01:29,300
+Une expression suffit pour trouver une réservation par identifiant, filtrer les confirmées ou celles de plus de deux heures, et sum calcule le total.
+
+19
+00:01:30,083 --> 00:01:33,762
+Pour SOAP, nous avons suivi le cycle de vie vu au TP 2 avec la calculatrice.
+
+20
+00:01:33,882 --> 00:01:39,312
+L'interface ParkingSoapService est le contrat : @WebService, @WebMethod et @WebParam y définissent trois opérations.
+
+21
+00:01:39,432 --> 00:01:42,454
+Valider une réservation, calculer un prix et générer un ticket.
+
+22
+00:01:42,574 --> 00:01:47,694
+Endpoint.publish publie le service, et JAX-WS génère automatiquement le WSDL et son schéma.
+
+23
+00:01:48,483 --> 00:01:53,940
+JAXB convertit Java en XML : ReservationRequest devient un type du schéma, et sa date un xs:dateTime.
+
+24
+00:01:54,060 --> 00:02:00,426
+Côté client, wsimport lit le WSDL et génère un proxy : l'appel port.calculatePrice ressemble à un appel local.
+
+25
+00:02:00,546 --> 00:02:06,265
+En réalité, il envoie une enveloppe SOAP, que le squelette JAX-WS décode côté serveur avant d'appeler notre implémentation.
+
+26
+00:02:06,385 --> 00:02:11,254
+Si l'on demande le ticket d'une réservation annulée, le client reçoit un SOAP Fault typé : ReservationFault.
+
+27
+00:02:12,050 --> 00:02:15,968
+REST, que nous avons découvert au TP 3 avec Jersey, sert à gérer les ressources.
+
+28
+00:02:16,088 --> 00:02:20,163
+Chaque ressource a son URI : parkings, spots, reservations, users.
+
+29
+00:02:20,283 --> 00:02:26,621
+La méthode HTTP exprime l'action : GET lit, POST crée et répond 201, PUT modifie, DELETE répond 204.
+
+30
+00:02:26,741 --> 00:02:32,999
+Les erreurs ont un code précis : 400, 401, 403, 404, ou 409 en cas de conflit.
+
+31
+00:02:33,783 --> 00:02:39,229
+Pourquoi les deux ? REST couvre la gestion des ressources : lister, créer, modifier, annuler.
+
+32
+00:02:39,349 --> 00:02:45,380
+SOAP expose des opérations métier sous un contrat strict : chaque champ est typé par le WSDL, et les erreurs sont des faults déclarés.
+
+33
+00:02:45,500 --> 00:02:50,149
+L'interface utilise donc SOAP pour le prix, la validation et le ticket, et REST pour tout le reste.
+
+34
+00:02:50,269 --> 00:02:51,895
+Et les deux appellent les mêmes services métier.
+
+35
+00:02:52,683 --> 00:02:57,744
+La base MySQL compte cinq tables : users, parking, parking_spot, reservation et ticket.
+
+36
+00:02:57,864 --> 00:03:02,870
+Un parking possède plusieurs places, une place plusieurs réservations, et une réservation a au plus un ticket.
+
+37
+00:03:02,990 --> 00:03:08,274
+Pour éviter une double réservation, la place est verrouillée par un SELECT FOR UPDATE, puis les chevauchements sont vérifiés.
+
+38
+00:03:09,083 --> 00:03:12,858
+Voici l'application. Le conducteur recherche un parking disponible.
+
+39
+00:03:13,408 --> 00:03:16,407
+Il voit les places libres, et le prix est calculé par le service SOAP.
+
+40
+00:03:16,957 --> 00:03:20,848
+La réservation est créée par REST, puis le ticket et son QR Code sont générés par SOAP.
+
+41
+00:03:21,398 --> 00:03:24,028
+Il retrouve ensuite son historique et peut annuler une réservation.
+
+42
+00:03:25,517 --> 00:03:32,385
+Enfin, l'assistant Gemini comprend une demande en langage naturel, comme : un parking près du centre-ville pour trois heures, avec un budget limité.
+
+43
+00:03:32,505 --> 00:03:38,755
+Gemini extrait seulement les critères et rédige l'explication. Les parkings, les places et les prix viennent toujours de notre backend.
+
+44
+00:03:38,875 --> 00:03:44,426
+Un garde-fou rejette une réponse qui cite un prix absent des données, et sans clé, un mode de secours à base de règles prend le relais.
+
+45
+00:03:45,217 --> 00:03:52,140
+ParkSmart AI met ainsi en pratique le cours : XML et XSD pour les données, SOAP et REST pour communiquer, et une seule couche métier devant la base.
+
+46
+00:03:52,260 --> 00:03:53,524
+Merci pour votre attention !

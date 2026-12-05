@@ -1,0 +1,2782 @@
+{
+  "info": {
+    "_postman_id": "00000000-0000-0000-0000-0000000007ea",
+    "name": "ParkSmart AI - API REST",
+    "description": "Tests de l'API REST ParkSmart AI (Jersey). Démarrer le backend et charger database/seed.sql avant exécution.\nExécution en ligne de commande : npx newman run tests/postman/ParkSmartAI.postman_collection.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Date de début : J+20 à 10:00 (aucune réservation de démonstration à cette date)",
+          "const d = new Date(); d.setDate(d.getDate() + 20); d.setHours(10, 0, 0, 0);",
+          "const pad = n => String(n).padStart(2, '0');",
+          "const fmt = x => `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}:00`;",
+          "pm.collectionVariables.set('startTime', fmt(d));",
+          "const d2 = new Date(d.getTime() + 3600 * 1000); pm.collectionVariables.set('startTimePlus1h', fmt(d2));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "driverToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "startTime",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Santé",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Base UP\", () => pm.expect(pm.response.json().database).to.eql(\"UP\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Authentification",
+      "item": [
+        {
+          "name": "Connexion conducteur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"driverToken\", j.token); pm.collectionVariables.set(\"driverId\", j.user.id);",
+                  "pm.test(\"Rôle DRIVER, pas de hash exposé\", () => { pm.expect(j.user.role).to.eql(\"DRIVER\"); pm.expect(JSON.stringify(j)).to.not.include(\"password\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"conducteur@parksmart.tn\",\n  \"password\": \"Driver@2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Connexion administrateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"adminToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@parksmart.tn\",\n  \"password\": \"Admin@2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Connexion - mauvais mot de passe (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(401); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"conducteur@parksmart.tn\",\n  \"password\": \"faux\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Inscription d'un conducteur (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Conducteur Postman\",\n  \"email\": \"postman.{{$timestamp}}@parksmart.tn\",\n  \"phone\": \"+216 22 111 222\",\n  \"password\": \"Postman2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Inscription - données invalides (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });",
+                  "pm.test(\"3 erreurs détaillées\", () => pm.expect(pm.response.json().details.length).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"X\",\n  \"email\": \"pas-un-email\",\n  \"password\": \"court\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Profil courant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Profil sans jeton (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(401); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Parkings (CRUD)",
+      "item": [
+        {
+          "name": "Lister les parkings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"8 parkings actifs\", () => pm.expect(pm.response.json().length).to.be.at.least(8));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtres disponibles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "filters"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechercher les parkings disponibles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Triés par prix croissant\", () => { const r = pm.response.json(); for (let i = 1; i < r.length; i++) pm.expect(r[i].estimatedPrice).to.be.at.least(r[i-1].estimatedPrice); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/search?zone=Centre-ville&duration=3&start={{startTime}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "zone",
+                  "value": "Centre-ville"
+                },
+                {
+                  "key": "duration",
+                  "value": "3"
+                },
+                {
+                  "key": "start",
+                  "value": "{{startTime}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recherche - durée invalide (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/search?duration=99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "duration",
+                  "value": "99"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lire un parking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"PARK001\", () => pm.expect(pm.response.json().code).to.eql(\"PARK001\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Places d'un parking avec disponibilité",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/1/spots?start={{startTime}}&duration=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "1",
+                "spots"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "{{startTime}}"
+                },
+                {
+                  "key": "duration",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Parking inexistant (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "99999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer un parking - conducteur (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(403); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PARK090\",\n  \"name\": \"Interdit\",\n  \"address\": \"x\",\n  \"city\": \"Sfax\",\n  \"zone\": \"Test\",\n  \"hourlyRate\": 1,\n  \"dailyRate\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Créer un parking (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"newParkingId\", pm.response.json().id);",
+                  "pm.test(\"En-tête Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/parkings/\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PARK090\",\n  \"name\": \"Parking Postman\",\n  \"address\": \"1 rue du Test\",\n  \"city\": \"Sfax\",\n  \"zone\": \"Test\",\n  \"hourlyRate\": 1.5,\n  \"dailyRate\": 9.0,\n  \"openingHours\": \"24h/24\",\n  \"covered\": false,\n  \"evCharging\": false,\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Créer un parking - code déjà utilisé (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(409); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PARK090\",\n  \"name\": \"Doublon\",\n  \"address\": \"x\",\n  \"city\": \"Sfax\",\n  \"zone\": \"Test\",\n  \"hourlyRate\": 1,\n  \"dailyRate\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Créer un parking - données invalides (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"X1\",\n  \"hourlyRate\": -2\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier un parking (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Nom modifié\", () => pm.expect(pm.response.json().name).to.eql(\"Parking Postman modifié\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/{{newParkingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "{{newParkingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PARK090\",\n  \"name\": \"Parking Postman modifié\",\n  \"address\": \"1 rue du Test\",\n  \"city\": \"Sfax\",\n  \"zone\": \"Test\",\n  \"hourlyRate\": 1.8,\n  \"dailyRate\": 10.0,\n  \"covered\": true,\n  \"evCharging\": false,\n  \"active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Places (CRUD)",
+      "item": [
+        {
+          "name": "Lister les places d'un parking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots?parkingId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots"
+              ],
+              "query": [
+                {
+                  "key": "parkingId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lire une place",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer une place (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"newSpotId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parkingId\": {{newParkingId}},\n  \"code\": \"Z-01\",\n  \"level\": 0,\n  \"type\": \"ELECTRIQUE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Créer une place - type inconnu (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parkingId\": {{newParkingId}},\n  \"code\": \"Z-02\",\n  \"type\": \"LUXE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier une place - hors service (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"HORS_SERVICE\", () => pm.expect(pm.response.json().status).to.eql(\"HORS_SERVICE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots/{{newSpotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots",
+                "{{newSpotId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parkingId\": {{newParkingId}},\n  \"code\": \"Z-01\",\n  \"status\": \"HORS_SERVICE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Supprimer une place (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots/{{newSpotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots",
+                "{{newSpotId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Place supprimée (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spots/{{newSpotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spots",
+                "{{newSpotId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer le parking de test (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/{{newParkingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "{{newParkingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Parking supprimé (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/parkings/{{newParkingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parkings",
+                "{{newParkingId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Réservations",
+      "item": [
+        {
+          "name": "Créer une réservation (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const r = pm.response.json(); pm.collectionVariables.set(\"reservationId\", r.id);",
+                  "pm.test(\"Confirmée, prix 7.50 TND, ticket généré\", () => { pm.expect(r.status).to.eql(\"CONFIRMEE\"); pm.expect(r.price).to.eql(7.5); pm.expect(r.ticketNumber).to.match(/^TCK-/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spotId\": 12,\n  \"startTime\": \"{{startTime}}\",\n  \"durationHours\": 3,\n  \"vehiclePlate\": \"215 TU 4521\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Conflit de réservation - même place, période chevauchante (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(409); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });",
+                  "pm.test(\"Code RESERVATION_CONFLICT\", () => pm.expect(pm.response.json().code).to.eql(\"RESERVATION_CONFLICT\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spotId\": 12,\n  \"startTime\": \"{{startTimePlus1h}}\",\n  \"durationHours\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Réservation - données invalides (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spotId\": 12,\n  \"startTime\": \"2020-01-01T10:00:00\",\n  \"durationHours\": 0,\n  \"vehiclePlate\": \"@@\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Réservation - JSON mal formé (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ pas du json"
+            }
+          }
+        },
+        {
+          "name": "Réservation sans authentification (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(401); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spotId\": 12,\n  \"startTime\": \"{{startTime}}\",\n  \"durationHours\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Lire la réservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mes réservations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Réservations d'un utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{driverId}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{driverId}}",
+                "reservations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Réservations d'un autre utilisateur (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(403); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/1/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "1",
+                "reservations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier la réservation - 4 h (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Prix recalculé 10.00\", () => pm.expect(pm.response.json().price).to.eql(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"durationHours\": 4\n}"
+            }
+          }
+        },
+        {
+          "name": "Ticket de la réservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"QR Code présent\", () => pm.expect(pm.response.json().qrCodePngBase64.length).to.be.above(100));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/ticket",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "ticket"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Annuler la réservation - DELETE (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Historique conservé : statut ANNULEE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"ANNULEE\", () => pm.expect(pm.response.json().status).to.eql(\"ANNULEE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Annuler à nouveau (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(409); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Place libérée : nouvelle réservation possible (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"reservation2Id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spotId\": 12,\n  \"startTime\": \"{{startTime}}\",\n  \"durationHours\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Annulation explicite - PUT /cancel (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservation2Id}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservation2Id}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toutes les réservations (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations?status=CONFIRMEE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CONFIRMEE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Réservation inexistante (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Tarifs",
+      "item": [
+        {
+          "name": "Lister les tarifs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tariffs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tariffs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Devis - 3 h place électrique",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"9.38 TND\", () => pm.expect(pm.response.json().totalPrice).to.eql(9.38));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tariffs/quote?parkingId=1&duration=3&spotType=ELECTRIQUE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tariffs",
+                "quote"
+              ],
+              "query": [
+                {
+                  "key": "parkingId",
+                  "value": "1"
+                },
+                {
+                  "key": "duration",
+                  "value": "3"
+                },
+                {
+                  "key": "spotType",
+                  "value": "ELECTRIQUE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier un tarif (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tariffs/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tariffs",
+                "7"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hourlyRate\": 1.2,\n  \"dailyRate\": 8.0\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier un tarif - incohérent (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tariffs/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tariffs",
+                "7"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hourlyRate\": 5,\n  \"dailyRate\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Utilisateurs (ADMIN)",
+      "item": [
+        {
+          "name": "Lister les utilisateurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister les utilisateurs - conducteur (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(403); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer un utilisateur (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"newUserId\", pm.response.json().id); pm.collectionVariables.set(\"newUserEmail\", pm.response.json().email);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Agent Postman\",\n  \"email\": \"agent.{{$timestamp}}@parksmart.tn\",\n  \"password\": \"Agent2026\",\n  \"role\": \"DRIVER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier un utilisateur (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Agent Postman modifié\",\n  \"email\": \"{{newUserEmail}}\",\n  \"role\": \"DRIVER\",\n  \"active\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Supprimer un utilisateur (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Utilisateur supprimé (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Statistiques",
+      "item": [
+        {
+          "name": "Statistiques (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Indicateurs présents\", () => { const s = pm.response.json(); pm.expect(s.totalParkings).to.be.above(0); pm.expect(s).to.have.property(\"occupancyRate\"); pm.expect(s).to.have.property(\"estimatedRevenue\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Statistiques - conducteur (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(403); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Assistant IA",
+      "item": [
+        {
+          "name": "Statut de l'assistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/assistant/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assistant",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Demande en langage naturel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const a = pm.response.json();",
+                  "pm.test(\"Critères extraits\", () => { pm.expect(a.criteria.zone).to.eql(\"Centre-ville\"); pm.expect(a.criteria.durationHours).to.eql(3); });",
+                  "pm.test(\"Recommandations issues de la base\", () => pm.expect(a.recommendations.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/assistant/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assistant",
+                "ask"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Je cherche un parking près du centre-ville pour trois heures avec un budget limité.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Demande vide (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/assistant/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assistant",
+                "ask"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Module XML (ADMIN)",
+      "item": [
+        {
+          "name": "Valider reservations.xml",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Document valide\", () => pm.expect(pm.response.json().valid).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "validate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Valider le document invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Document invalide avec erreurs\", () => { pm.expect(pm.response.json().valid).to.be.false; pm.expect(pm.response.json().errors.length).to.be.at.least(6); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/validate?file=invalid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "validate"
+              ],
+              "query": [
+                {
+                  "key": "file",
+                  "value": "invalid"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "XPath //reservation[@id='RES001']",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"1 résultat\", () => pm.expect(pm.response.json().count).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/reservations?id=RES001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "RES001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "XPath //reservation[statut='CONFIRMEE']",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"5 résultats\", () => pm.expect(pm.response.json().count).to.eql(5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/reservations?statut=CONFIRMEE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "CONFIRMEE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "XPath //reservation[duree > 2]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"6 résultats\", () => pm.expect(pm.response.json().count).to.eql(6));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/reservations?minDuree=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "minDuree",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export JAXB de la base en XML",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"XML produit\", () => pm.expect(pm.response.text()).to.include(\"<reservations\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Module XML - conducteur (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Erreur JSON uniforme (status, code, message)\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(403); pm.expect(j.code).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/xml/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "xml",
+                "validate"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

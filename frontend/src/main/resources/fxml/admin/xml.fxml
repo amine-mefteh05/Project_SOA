@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.parksmart.ui.controller.admin.AdminXmlController" spacing="18">
+    <ScrollPane fitToWidth="true" prefWidth="380" minWidth="360" hbarPolicy="NEVER">
+        <VBox fx:id="actions" spacing="16"/>
+    </ScrollPane>
+    <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS">
+        <Label fx:id="resultTitle" text="Résultat" styleClass="card-title"/>
+        <Label fx:id="expression" styleClass="xpath-expr" maxWidth="Infinity" wrapText="true"/>
+        <Label fx:id="resultInfo" styleClass="muted" wrapText="true"/>
+        <StackPane fx:id="resultArea" VBox.vgrow="ALWAYS"/>
+    </VBox>
+</HBox>

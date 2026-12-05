@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ParkSmart AI - Schéma XSD des réservations
+  Définit : la structure du document, les éléments obligatoires / facultatifs,
+  les types de données, les attributs et les contraintes (motifs, bornes, énumérations, unicité).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+    <!-- ===================== Élément racine ===================== -->
+    <xs:element name="reservations" type="ReservationsType">
+        <!-- Contrainte d'unicité : deux réservations ne peuvent pas avoir le même identifiant -->
+        <xs:unique name="uniqueReservationId">
+            <xs:selector xpath="reservation"/>
+            <xs:field xpath="@id"/>
+        </xs:unique>
+    </xs:element>
+
+    <xs:complexType name="ReservationsType">
+        <xs:sequence>
+            <xs:element name="reservation" type="ReservationType" minOccurs="1" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="source" type="xs:string" use="optional"/>
+        <xs:attribute name="generatedAt" type="xs:dateTime" use="optional"/>
+    </xs:complexType>
+
+    <!-- ===================== Réservation ===================== -->
+    <xs:complexType name="ReservationType">
+        <xs:sequence>
+            <xs:element name="clientId" type="ClientIdType"/>
+            <xs:element name="parkingId" type="ParkingIdType"/>
+            <xs:element name="placeId" type="PlaceIdType"/>
+            <xs:element name="vehicule" type="ImmatriculationType" minOccurs="0"/>
+            <xs:element name="dateDebut" type="xs:dateTime"/>
+            <xs:element name="duree" type="DureeType"/>
+            <xs:element name="prix" type="PrixType"/>
+            <xs:element name="statut" type="StatutType"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="ReservationIdType" use="required"/>
+    </xs:complexType>
+
+    <!-- ===================== Types simples ===================== -->
+    <xs:simpleType name="ReservationIdType">
+        <xs:restriction base="xs:ID">
+            <xs:pattern value="RES[0-9]{3,6}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ClientIdType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="CL[0-9]{3,6}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ParkingIdType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="PARK[0-9]{3}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="PlaceIdType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="PL[0-9]{3,6}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ImmatriculationType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="4"/>
+            <xs:maxLength value="15"/>
+            <xs:pattern value="[A-Z0-9 \-]+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Durée en heures : de 1 à 72 -->
+    <xs:simpleType name="DureeType">
+        <xs:restriction base="xs:positiveInteger">
+            <xs:maxInclusive value="72"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Montant positif avec au plus 2 décimales -->
+    <xs:simpleType name="MontantType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:totalDigits value="10"/>
+            <xs:fractionDigits value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Prix : montant + attribut facultatif devise (TND par défaut) -->
+    <xs:complexType name="PrixType">
+        <xs:simpleContent>
+            <xs:extension base="MontantType">
+                <xs:attribute name="devise" type="DeviseType" default="TND"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+
+    <xs:simpleType name="DeviseType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="TND"/>
+            <xs:enumeration value="EUR"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="StatutType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="EN_ATTENTE"/>
+            <xs:enumeration value="CONFIRMEE"/>
+            <xs:enumeration value="ANNULEE"/>
+            <xs:enumeration value="TERMINEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

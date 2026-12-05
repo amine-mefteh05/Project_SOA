@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.parksmart.ui.controller.driver.ParkingDetailsController" fitToWidth="true">
+    <VBox spacing="18">
+        <VBox fx:id="headerCard" styleClass="card" spacing="10"/>
+        <HBox spacing="18">
+            <VBox styleClass="card" spacing="14" HBox.hgrow="ALWAYS">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Plan des places" styleClass="card-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <ComboBox fx:id="levelFilter" promptText="Tous les niveaux"/>
+                    <ComboBox fx:id="typeFilter" promptText="Tous les types"/>
+                </HBox>
+                <Label fx:id="periodLabel" styleClass="muted"/>
+                <HBox fx:id="legend" spacing="16" alignment="CENTER_LEFT"/>
+                <FlowPane fx:id="spotGrid" hgap="10" vgap="10"/>
+            </VBox>
+            <VBox spacing="18" prefWidth="380" minWidth="360" maxWidth="400">
+                <VBox styleClass="card" spacing="12">
+                    <Label text="Réserver une place" styleClass="card-title"/>
+                    <Label fx:id="selectedLabel" styleClass="badge, badge-muted" text="Sélectionnez une place libre sur le plan"/>
+                    <HBox spacing="10">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Date" styleClass="field-label"/>
+                            <DatePicker fx:id="datePicker" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="6" prefWidth="110">
+                            <Label text="Heure" styleClass="field-label"/>
+                            <ComboBox fx:id="timeBox" maxWidth="Infinity"/>
+                        </VBox>
+                    </HBox>
+                    <HBox spacing="10">
+                        <VBox spacing="6" prefWidth="110">
+                            <Label text="Durée (h)" styleClass="field-label"/>
+                            <Spinner fx:id="durationSpinner" editable="true" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Immatriculation" styleClass="field-label"/>
+                            <TextField fx:id="plateField" promptText="123 TU 4567"/>
+                        </VBox>
+                    </HBox>
+                    <Button fx:id="priceButton" text="Calculer le prix (SOAP)" styleClass="btn-ghost" maxWidth="Infinity"/>
+                    <VBox fx:id="priceBox" styleClass="price-box" spacing="4" visible="false" managed="false"/>
+                    <Button fx:id="reserveButton" text="Réserver cette place" styleClass="btn-primary" maxWidth="Infinity" disable="true"/>
+                </VBox>
+                <VBox fx:id="tariffCard" styleClass="card" spacing="10"/>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
