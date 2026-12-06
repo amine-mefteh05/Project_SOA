@@ -51,10 +51,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("ui")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class UiTourTest {
-
     private static Stage stage;
     private static Path shots;
-
     @BeforeAll
     static void startApp() throws Exception {
         shots = Path.of(System.getProperty("user.dir")).resolve("../documentation/screenshots").normalize();
